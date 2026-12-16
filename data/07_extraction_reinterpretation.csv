@@ -1,0 +1,7 @@
+experiment,field_T,max_f_pin_eV_per_A_for_all_stable_pairs,min_d_m_if_no_pinning,published_limit_for_poles
+Carrigan 1973-78,8.0,8.216471805540165,6.413910453805203e-09,production cross sections; air/seawater
+Goto-Kolm-Ford 1963 (at rock),6.0,6.162353854155124,7.4061458541251775e-09,<2e-3 /g magnetite
+Kolm-Villa-Odian 1971,15.0,15.405884635387809,4.684057916489742e-09,"<6e-7 /g, >1600 kg sediment"
+Fleischer 1969 (nodules),26.5,27.217062855851797,3.5240734282042984e-09,<1e-2 /g
+45 T DC,45.0,46.21765390616343,2.70434209898515e-09,not done
+100 T pulsed,100.0,102.70589756925207,1.814127830323578e-09,not done

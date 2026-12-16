@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자기 전하 발견 경로 보고서</title>
+<style>
+:root{
+  /* layout: one reading column with a sticky section list beside it on wide screens */
+  --paper:#f4f6f8; --surface:#ffffff; --ink:#18222d; --muted:#5a6876; --rule:#d5dce3;
+  --accent:#0f5e7a; --accent-soft:#e2eff4; --warn:#9a4a12;
+  --calc:#1d6b4f; --lit:#2b4f9e; --inf:#8a5a00; --unv:#9a2f2f;
+  --display:"Noto Serif KR","Nanum Myeongjo",serif; --body:"IBM Plex Sans KR","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#10161c; --surface:#172029; --ink:#e3e9ef; --muted:#9aa8b5; --rule:#2c3944;
+    --accent:#6cc0dc; --accent-soft:#17303a; --warn:#e0a064;
+    --calc:#69c7a2; --lit:#8fb0f2; --inf:#e0b860; --unv:#ee8f8f; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#10161c; --surface:#172029; --ink:#e3e9ef; --muted:#9aa8b5; --rule:#2c3944;
+  --accent:#6cc0dc; --accent-soft:#17303a; --warn:#e0a064;
+  --calc:#69c7a2; --lit:#8fb0f2; --inf:#e0b860; --unv:#ee8f8f; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.75}
+.shell{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+@media (min-width:1000px){.shell{grid-template-columns:230px minmax(0,1fr)}}
+nav{font-size:13.5px;line-height:1.5}
+@media (min-width:1000px){nav{position:sticky;top:24px;align-self:start;max-height:calc(100vh - 48px);overflow:auto}}
+nav p{margin:0 0 8px;color:var(--muted);font-weight:600;letter-spacing:.04em}
+nav ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+nav a{color:var(--muted);text-decoration:none}
+nav a:hover,nav a:focus-visible{color:var(--accent);text-decoration:underline}
+main{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:36px clamp(18px,4vw,56px);min-width:0}
+main>*{max-width:46rem}
+main>.tablewrap,main>figure,main>.math{max-width:100%}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.35}
+h1{font-size:1.9rem;margin:0 0 20px}
+h2{font-size:1.4rem;margin:56px 0 14px;padding-top:18px;border-top:2px solid var(--accent)}
+h3{font-size:1.1rem;margin:32px 0 10px}
+p,li{margin:0 0 12px}
+ul,ol{padding-left:1.4em}
+a{color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+hr{border:0;height:0;margin:0}
+strong{font-weight:600}
+code{font-family:"IBM Plex Mono",Consolas,monospace;font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{background:var(--accent-soft);padding:14px;border-radius:4px;overflow-x:auto}
+pre code{background:none;padding:0}
+blockquote{margin:18px 0;padding:10px 18px;border-left:4px solid var(--warn);background:var(--accent-soft)}
+blockquote p{margin:0}
+.tablewrap{overflow-x:auto;margin:16px 0 22px}
+table{border-collapse:collapse;font-size:14.5px;line-height:1.55;font-variant-numeric:tabular-nums;min-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:7px 10px;text-align:left;vertical-align:top}
+th{border-bottom:2px solid var(--ink);font-weight:600;white-space:nowrap}
+.math{overflow-x:auto;overflow-y:hidden}
+div.math{margin:14px 0;padding:6px 0}
+math{font-size:1.06em}
+figure{margin:22px 0;padding:12px;background:#ffffff;border:1px solid var(--rule);border-radius:4px}
+figure img{display:block;max-width:100%;height:auto;margin:0 auto}
+figcaption{margin-top:8px;font-size:13.5px;color:#44525f;text-align:center}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;line-height:1.5;padding:0 7px;margin:0 2px;border:1px solid currentColor;border-radius:999px;white-space:nowrap;vertical-align:1px}
+.tag.calc{color:var(--calc)}.tag.lit{color:var(--lit)}.tag.inf{color:var(--inf)}.tag.unv{color:var(--unv)}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav aria-label="목차"><p>목차</p><ol><li><a href="#sec-0">0. 요약</a></li><li><a href="#sec-1">1. 범위와 근거</a></li><li><a href="#sec-2">2. 단위와 계산 기준</a></li><li><a href="#sec-3">3. 문헌의 적용 범위</a></li><li><a href="#sec-4">4. 가설과 관측량</a></li><li><a href="#sec-5">5. 고립된 중성쌍의 고전 해리 [계산]</a></li><li><a href="#sec-6">6. 정칙화 궤도와 해리율</a></li><li><a href="#sec-7">7. 장벽 투과의 크기 [계산]</a></li><li><a href="#sec-8">8. 약한 장의 세차와 궤도 붕괴 [계산]</a></li><li><a href="#sec-9">9. 진공 수명과 공급량</a></li><li><a href="#sec-10">10. 물질 속에서 갈라지는 경로</a></li><li><a href="#sec-11">11. 유도 신호 사전과 역문제</a></li><li><a href="#sec-12">12. 탐색 경로 비교와 두 가지 정량 검토</a></li><li><a href="#sec-13">13. 에너지 수지 [계산]</a></li><li><a href="#sec-14">14. 해석과 남은 문제</a></li><li><a href="#sec-15">15. 전문가 검토에서 판별할 질문</a></li><li><a href="#sec-16">16. 재현</a></li><li><a href="#sec-17">17. 근거 문헌</a></li><li><a href="#sec-18">18. 부록 · 유도와 수치 검증 [계산]</a></li></ol></nav>
+<main>
+<h1>실제 자기 전하의 흔적과 탐색 가능성</h1>
+<p>2026-12-16 · 이론 및 모의계산 보고서 · 실험과 외부 검토는 수행하지 않았다.</p>
+<h2 id="sec-0">0. 요약</h2>
+<p><strong>무엇을 찾는가.</strong> 닫힌 면을 통과하는 물리적 자기장 B의 순선속을 만드는 입자다. 한 극이 초전도 고리를 끝까지 지나면 단일 권선에 4.136×10⁻¹⁵ Wb에 해당하는 계단이 남는다. 반대 극 둘이 같은 방향으로 관통하면 최종 계단은 0이다. 정지한 시료를 잘라 각각 검사할 이유는 있지만, 양쪽이 실제로 다른 조각에 남는지 확인해야 한다. [계산 §11]</p>
+<p><strong>쌍을 얼마나 기대할 수 있는가.</strong> 처음부터 짝을 이룬 입자의 수는 모른다. 서로 무관했던 극이 복사로 포획되는 경우를 계산했다. 각 극 질량 10¹⁰ GeV, 부호별 초기 수와 엔트로피의 비 10⁻²⁶, 국소 밀도 증폭 20만 배를 가정하면 모든 쌍이 살아도 1 km²에 10년간 약 7×10⁻⁷~9×10⁻⁴쌍이 들어온다. 두 냉각 모형의 예이며 통계적 상한이 아니다. 포획 계수도 약 7배 다르게 추정된다. 이 경로만으로 전용 실험을 권할 근거는 약하다. [계산·추론 §9]</p>
+<p><strong>물질 속에서 무슨 일이 생기는가.</strong> 탄성 충돌은 상대 운동을 달구고 마찰은 궤도를 줄인다. 이상화한 확산 모형은 해리 확률을 계산할 수 있다. 가열이 공전보다 빨라 궤도 평균이 깨지는 경우도 있다. 암석에서는 필요한 충돌 분포, 포획률, 이동 장벽이 알려지지 않았다. 어느 쪽이 우세한지, 어떤 간격과 농도로 남는지 보편적인 값을 제시할 수 없다. [계산·미확인 §10]</p>
+<p><strong>무엇부터 조사할 만한가.</strong> 자유 극의 감속 궤적과 태양에 잡힌 극의 핵자 붕괴 촉매 신호가 공개 수치로 검산 가능한 후보였다. 전자는 지상 검출기의 반응을, 후자는 특정 입자 모형과 태양 내부의 손실을 검증해야 한다. 추가 배제 영역이나 발견은 없다. [추론 §12]</p>
+<h2 id="sec-1">1. 범위와 근거</h2>
+<p>[계산]은 명시한 모형에서 얻은 값, [문헌]은 출처의 주장, [추론]은 조건을 바탕으로 한 해석, [미확인]은 필요한 자료가 없는 항목이다. 표와 수식은 앞 문단 또는 소제목의 등급을 따른다. 01~14의 수치표는 기존 계산이고 15~18과 20은 별도 계산이다. 같은 계열 모델의 검토 G/H/K/L은 내부 기록이다. 검증 순서와 판정은 <code>docs/DEPENDENCIES_ko.md</code>, <code>docs/BLIND_ko.md</code>, <code>docs/AUDIT_ko.md</code>에 기록했다.</p>
+<p>조건부 사건수는 입사량, 매질 통과, 선택 확률을 곱해 적분한다. 물질을 모아 재는 경우에는 저장 시간과 시료 추출까지 필요하다. 한 인자라도 검증된 양의 하한이 없으면 검출을 보장할 수 없다. [추론]</p>
+<h2 id="sec-2">2. 단위와 계산 기준</h2>
+<p>[계산] SI에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02207;</mo><mo>&#x000B7;</mo><mi mathvariant="bold">B</mi><mo>&#x0003D;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><msub><mi>&#x003C1;</mi><mi>m</mi></msub></mrow></math></span>, 힘은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi><mo stretchy="false">&#x00028;</mo><mi mathvariant="bold">B</mi><mo>&#x02212;</mo><mi mathvariant="bold">v</mi><mo>&#x000D7;</mo><mi mathvariant="bold">E</mi><mo>&#x0002F;</mo><msup><mi>c</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math></span>다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>D</mi></msub><mo>&#x0003D;</mo><mi>h</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>e</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>3.2911</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>9</mn></mrow></msup></mrow></math></span> A·m, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mo>&#x0003D;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><msubsup><mi>g</mi><mi>D</mi><mn>2</mn></msubsup><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>4</mn><mi>&#x003C0;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1.0831</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>24</mn></mrow></msup></mrow></math></span> J·m, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B1;</mi><mi>m</mi></msub><mo>&#x0003D;</mo><mi>K</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x0210F;</mi><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>34.26</mn></mrow></math></span>. 각 극의 정지질량을 m, 환산질량을 μ=m/2로 쓴다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi><mo>&#x0003D;</mo><mi>g</mi><mo>&#x0002F;</mo><msub><mi>g</mi><mi>D</mi></msub></mrow></math></span>이고 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003A6;</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mi>h</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>e</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>이다. §§5, 18의 작용 변수 m은 무차원 축 각운동량이다. GeV 질량 표기는 c=1 관례다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi><mo>&#x0003D;</mo><mi>V</mi><mo>&#x0002F;</mo><mi>c</mi></mrow></math></span>. 입사 세기 F의 단위는 cm⁻² s⁻¹ sr⁻¹, 한쪽에서 등방 입사하는 평면의 기하학적 사건수는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C0;</mi><mi>F</mi><mi>A</mi><mi>T</mi></mrow></math></span>다. 쌍 하나와 극 하나는 서로 다른 계수 단위다.</p>
+<p>[계산] 01의 산술 대조와 별개로, 장 방향 퍼텐셜 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>K</mi><mo>&#x0002F;</mo><mi>r</mi><mo>&#x02212;</mo><mi>g</mi><mi>B</mi><mi>r</mi></mrow></math></span>의 안장점은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>s</mi></msub><mo>&#x0003D;</mo><msqrt><mrow><mi>K</mi><mo>&#x0002F;</mo><mi>g</mi><mi>B</mi></mrow></msqrt></mrow></math></span>, 에너지는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>2</mn><msqrt><mrow><mi>K</mi><mi>g</mi><mi>B</mi></mrow></msqrt></mrow></math></span>. 에너지 이동을 무시한 비교값은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>16</mn></mrow></math></span>이다. 실제 느린 인가의 임계는 §5를 따른다. 1 T에서 상태별 결합에너지 경계는 약 301~517 eV다.</p>
+<h2 id="sec-3">3. 문헌의 적용 범위</h2>
+<p>[문헌] 직접 읽은 범위와 원문 위치는 <code>refs/M_primary_ko.md</code>에 구분했다. Dicus–Teplitz의 원문은 자기장 해리, 수명과 진공 중 분리를 다룬다. Blanco-Pillado–Olum은 초기 플라스마 마찰과 형성률을 계산했다. 이 두 연구와의 정량 비교는 §9에 있다. Derkaoui 외의 1998년 연구는 초록만 확인했다. §10의 맨틀 수치는 총설 그림 판독이다. 해당 논문을 절연체 실측 근거로 인용할 수 없다.</p>
+<p>[문헌·기존 메모 B] Fanchiotti 외의 들뜬 쌍 연구(arXiv 2209.13466)는 해리 에너지 척도와 코일의 과도 신호를 포함한다. 해리나 유도를 처음 제안한다는 주장은 하지 않는다. 힐의 원 논문과 이 논문의 판본별 계수는 이번에 직접 재확인하지 않았다.</p>
+<h2 id="sec-4">4. 가설과 관측량</h2>
+<h3>4.1 자유 극</h3>
+<p>[계산·문헌] 정지 극의 방사형 장은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>4</mn><mi>&#x003C0;</mi><msup><mi>r</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math></span>, 1 cm에서 3.29 pT다. 50 μT에서 장을 따라 1 m 움직일 때 일의 크기는 1.03 MeV다. NOvA의 느린 극 한계는 질량과 속도별로 다르다(§12.2). Jeon–Longo의 331 kg 시료에서 순전하 검색의 90% 한계는 핵자당 1.2×10⁻²⁹이다. 시료 밖의 물질이나 상쇄되는 총 입자 수에는 별도의 모형이 필요하다.</p>
+<h3>4.2 결합쌍</h3>
+<p>[계산] 고리 반경 1 cm, 축 방향 간격 100 nm이면 과도 신호는 약 10⁻⁵ 초전도 자속 양자다. 보통 쌍극자도 비슷한 신호를 낸다. 양·음 극이 서로 다른 고리를 완전히 관통하는 경우 각 계단을 따로 기대한다. 한 고리도 두 통과 사이의 시간이 충분히 길면 중간 계단을 분해할 수 있다. 물질 속 생존 여부는 §10의 조건에 달렸다.</p>
+<h3>4.3 다른 전하와 생성 경로</h3>
+<p>[추론] <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi><mo>&#x0003D;</mo><mi>g</mi><mo>&#x0002F;</mo><msub><mi>g</mi><mi>D</mi></msub></mrow></math></span>를 바꾼 현상론적 모형에서 계단은 ν, 결합은 ν², 고정된 크기의 진공 수명은 ν⁻⁴에 비례한다. 전하 양자화나 차폐를 만족하는 미시 이론이 추가로 필요하다. 끈으로 묶여 외부 자기선속이 없는 입자에는 적용하지 않는다. 가벼운 충돌 생성 극과 무거운 우주 잔존 극은 속도 분포부터 따로 다뤄야 한다(§12).</p>
+<h3>4.4 창발 전하</h3>
+<p>[계산] 스핀 아이스에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mo>&#x02207;</mo><mo>&#x000B7;</mo><mi mathvariant="bold">M</mi></mrow></math></span>은 H의 유효 원천이다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">B</mi><mo>&#x0003D;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mo stretchy="false">&#x00028;</mo><mi mathvariant="bold">H</mi><mo>&#x0002B;</mo><mi mathvariant="bold">M</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>의 폐곡면 순선속은 0이다. 베리 곡률의 유효장도 여기서 측정하는 B와 다르다.</p>
+<h2 id="sec-5">5. 고립된 중성쌍의 고전 해리 [계산]</h2>
+<h3>5.1 모형과 무차원화</h3>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>p</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mi>&#x003BC;</mi></mrow></mfrac><mo>&#x02212;</mo><mfrac><mrow><mi>K</mi></mrow><mrow><mi>r</mi></mrow></mfrac><mo>&#x02212;</mo><mi>g</mi><mi>B</mi><mi>z</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>K</mi><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><msup><mi>g</mi><mn>2</mn></msup></mrow><mrow><mn>4</mn><mi>&#x003C0;</mi></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>길이를 외부장이 없는 상태의 장반경 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math></span>(즉 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>K</mi><mo>&#x0002F;</mo><mn>2</mn><mi>a</mi></mrow></math></span>), 시간을 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mn>0</mn></msub><mo>&#x0003D;</mo><msqrt><mrow><mi>&#x003BC;</mi><msup><mi>a</mi><mn>3</mn></msup><mo>&#x0002F;</mo><mi>K</mi></mrow></msqrt></mrow></math></span>로 재면</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>H</mi><mo>&#x0003D;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msup><mi>p</mi><mn>2</mn></msup><mo>&#x02212;</mo><mfrac><mn>1</mn><mi>r</mi></mfrac><mo>&#x02212;</mo><mi>b</mi><mi>z</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>b</mi><mo>&#x02261;</mo><mfrac><mrow><mi>g</mi><mi>B</mi><msup><mi>a</mi><mn>2</mn></msup></mrow><mrow><mi>K</mi></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><mn>4</mn><mi>&#x003C0;</mi><mi>B</mi><msup><mi>a</mi><mn>2</mn></msup></mrow><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>이것은 균일 전기장 속 수소 원자(Stark 문제)와 같은 식이고, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span>는 원자물리의 스케일 장 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><msup><mi>n</mi><mn>4</mn></msup></mrow></math></span>에 해당한다. <strong>질량은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span>에 들어가지 않는다.</strong> 즉 무차원 단열 해리 문턱은 질량과 무관하다.</p>
+<p>균일한 장에서 고립된 비상대론적 점전하 쌍과 장거리 쿨롱 힘을 가정한다. 작용 양자수 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><msqrt><mrow><mi>&#x003BC;</mi><mi>K</mi><mi>a</mi></mrow></msqrt><mo>&#x0002F;</mo><mi>&#x0210F;</mi></mrow></math></span>가 크고 근점에서도 비상대론적이어야 한다. 코어 구조, 스핀, 물질 효과는 포함하지 않았다.</p>
+<p>포물선 좌표에서 운동이 분리되고, 장을 천천히 올릴 때 보존되는 작용 변수 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>J</mi><mi>&#x003BE;</mi></msub><mo>&#x0002C;</mo><msub><mi>J</mi><mi>&#x003B7;</mi></msub><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>로 궤도 상태를 표시한다. 유도는 §18.1에 있다.</p>
+<h3>5.2 결과 <span class="tag calc">계산</span></h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>상태</th>
+<th><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>J</mi><mi>&#x003BE;</mi></msub><mo>&#x0002C;</mo><msub><mi>J</mi><mi>&#x003B7;</mi></msub><mo>&#x0002C;</mo><mo>&#x0007C;</mo><mi>m</mi><mo>&#x0007C;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span></th>
+<th style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>c</mi></msub></mrow></math></span></th>
+<th>검증</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가장 깨지기 쉬움("적색" 극단, 궤도가 장 방향으로 늘어짐)</td>
+<td>(1,0,0)</td>
+<td style="text-align: right;"><strong>0.12978</strong></td>
+<td>해석식 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msup><mn>2</mn><mrow><mn>5</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup><mo>&#x0002F;</mo><mn>3</mn><mi>&#x003C0;</mi><msup><mo stretchy="false">&#x00029;</mo><mn>4</mn></msup></mrow></math></span>와 16자리 일치</td>
+</tr>
+<tr>
+<td>원궤도, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">L</mi><mi>&#x027C2;</mi><mi mathvariant="bold">B</mi></mrow></math></span></td>
+<td>(½,½,0)</td>
+<td style="text-align: right;">0.16744</td>
+<td>—</td>
+</tr>
+<tr>
+<td>원궤도, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">L</mi><mo>&#x02225;</mo><mi mathvariant="bold">B</mi></mrow></math></span></td>
+<td>(0,0,1)</td>
+<td style="text-align: right;"><strong>0.20810</strong></td>
+<td>해석식 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mrow><mn>12</mn></mrow></msup><mo>&#x0002F;</mo><msup><mn>3</mn><mn>9</mn></msup></mrow></math></span>와 일치</td>
+</tr>
+<tr>
+<td>가장 큰 임계장("청색" 극단)</td>
+<td>(0,1,0)</td>
+<td style="text-align: right;"><strong>0.38341</strong></td>
+<td>작용 적분 02</td>
+</tr>
+<tr>
+<td>인계서의 안장점 값</td>
+<td>—</td>
+<td style="text-align: right;">0.0625</td>
+<td>에너지 비교용</td>
+</tr>
+</tbody>
+</table></div>
+<p>원궤도 각운동량이 장과 이루는 각 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi></mrow></math></span>에 따라 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>c</mi></msub></mrow></math></span>는 0.1674(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi><mo>&#x0003D;</mo><msup><mn>90</mn><mo>&#x02218;</mo></msup></mrow></math></span>)에서 0.2081(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>)까지 단조 증가한다. 한 에너지 껍질 전체(미시정준 분포)에서는 절반이 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0.173</mn></mrow></math></span>에서 해리되고, 평균 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>c</mi></msub><mo>&#x0003D;</mo><mn>0.179</mn></mrow></math></span>이다. 그림 <code>figures/02_threshold.png</code>.</p><figure><img src="figures/02_threshold.png" alt="궤도 상태별 임계장과 해리 확률" loading="lazy"><figcaption>궤도 상태별 임계장과 해리 확률</figcaption></figure>
+<p><strong>물리량으로 환산.</strong></p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>B</mi><mi>c</mi></msub><mo>&#x0003D;</mo><mi>&#x003BA;</mi><mspace width="0.167em" /><mfrac><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow><mrow><mn>4</mn><mi>&#x003C0;</mi><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0003D;</mo><mi>&#x003BA;</mi><mspace width="0.167em" /><mi>&#x003BD;</mi><mspace width="0.167em" /><mfrac><mrow><mn>3.291</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>16</mn></mrow></msup><mtext>&#x000A0;</mtext><mrow><mi mathvariant="normal">T</mi><mspace width="0.167em" /><msup><mi mathvariant="normal">m</mi><mn>2</mn></msup></mrow></mrow><mrow><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><msubsup><mi>E</mi><mi>b</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">t</mi></mrow></msubsup><mo>&#x0003D;</mo><msqrt><mrow><mfrac><mrow><mi>K</mi><mi>g</mi><mi>B</mi></mrow><mrow><mn>4</mn><mi>&#x003BA;</mi></mrow></mfrac></mrow></msqrt><mo>&#x0003D;</mo><mfrac><mrow><mn>186.3</mn><mtext>&#x000A0;</mtext><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">V</mi></mrow></mrow><mrow><msqrt><mi>&#x003BA;</mi></msqrt></mrow></mfrac><mspace width="0.167em" /><msup><mi>&#x003BD;</mi><mrow><mn>3</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup><msqrt><mrow><mi>B</mi><mo stretchy="false">[</mo><mi mathvariant="normal">T</mi><mo stretchy="false">]</mo></mrow></msqrt><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>[추론] 안장점은 에너지 비교값이다. 실제 궤도는 두 좌표에 작용이 나뉘고 장을 올리면서 에너지가 바뀐다. 장을 거는 방법에 따라 결과가 달라진다.</p>
+<h2 id="sec-6">6. 정칙화 궤도와 해리율</h2>
+<p>[계산] 코어 부근의 운동방정식을 정칙화하고 램프 뒤의 분리상수로 최종 탈출을 판정한다(§18.2~18.3).</p>
+<h3>6.1 결과 <span class="tag calc">계산</span></h3>
+<p>2주기 램프의 128개 원궤도에서 b=0.03, 0.0625, 0.1일 때 해리는 각각 0건, 0.25와 1에서는 각각 128건이다. 이는 지정된 표본에서의 결과다.</p>
+<p><strong>4096개 궤도, 램프 시간별 해리율</strong> (<code>figures/03b_dissociation.png</code>):</p><figure><img src="figures/03b_dissociation.png" alt="자기장을 올리는 속도에 따른 해리율: 수치 계산과 단열 이론" loading="lazy"><figcaption>자기장을 올리는 속도에 따른 해리율: 수치 계산과 단열 이론</figcaption></figure>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mrow><mo>max</mo></mrow></msub></mrow></math></span></th>
+<th style="text-align: right;">원궤도: 200주기 램프</th>
+<th style="text-align: right;">단열 이론</th>
+<th style="text-align: right;">미시정준: 200주기</th>
+<th style="text-align: right;">단열 이론</th>
+<th style="text-align: right;">원궤도: 급격 인가</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.320</td>
+<td style="text-align: right;">0.326</td>
+<td style="text-align: right;">0.555</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.17</td>
+<td style="text-align: right;">0.391</td>
+<td style="text-align: right;">0.372</td>
+<td style="text-align: right;">0.453</td>
+<td style="text-align: right;">0.461</td>
+<td style="text-align: right;">0.593</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.18</td>
+<td style="text-align: right;">0.743</td>
+<td style="text-align: right;">0.742</td>
+<td style="text-align: right;">0.580</td>
+<td style="text-align: right;">0.586</td>
+<td style="text-align: right;">0.625</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.19</td>
+<td style="text-align: right;">0.899</td>
+<td style="text-align: right;">0.898</td>
+<td style="text-align: right;">0.690</td>
+<td style="text-align: right;">0.693</td>
+<td style="text-align: right;">0.657</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">0.975</td>
+<td style="text-align: right;">0.775</td>
+<td style="text-align: right;">0.778</td>
+<td style="text-align: right;">0.692</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">0.965</td>
+<td style="text-align: right;">0.964</td>
+<td style="text-align: right;">0.803</td>
+</tr>
+</tbody>
+</table></div>
+<p>느린 램프의 수치 결과는 단열 불변량 이론과 표본 표준오차(최대 약 0.008) 수준에서 일치한다. 예외는 곡선이 매우 가파른 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0.17</mn></mrow></math></span>(원궤도 0.391 대 0.372, 약 2.5σ)로, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span>가 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>5</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>4</mn></mrow></msup></mrow></math></span>만 달라져도 생기는 차이다. 유한 램프 속도와 표본 효과를 분리하지 않았다.</p>
+<p><strong>장을 갑자기 걸면</strong> 문턱이 흐려진다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></span>개 궤도의 정확 분류(<code>data/03c_sudden_switch.csv</code>)에서 원궤도는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x02248;</mo><mn>0.09</mn></mrow></math></span>부터 해리되기 시작하지만 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0.3</mn></mrow></math></span>에서도 87%만 해리되고, 100%가 되려면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x02248;</mo><mn>0.5</mn></mrow></math></span>가 필요하다. 장 변화 시간은 궤도 주기와 약한 장에서의 세차 주기 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>T</mi><mi>S</mi></msub><mo>&#x0003D;</mo><msub><mi>T</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1.5</mn><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>에 비추어 따져야 한다.</p>
+<h2 id="sec-7">7. 장벽 투과의 크기 [계산]</h2>
+<p>고전 문턱 아래(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003C;</mo><msub><mi>b</mi><mi>c</mi></msub></mrow></math></span>)에서 장벽 투과율은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00393;</mi><mi>&#x0007E;</mi><msubsup><mi>T</mi><mi>&#x003BE;</mi><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msubsup><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mn>2</mn><mi>n</mi><mi>&#x003C3;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>이고, 무차원 장벽 작용 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>를 단열 경로를 따라 계산했다(<code>code/04_wkb_tunnelling.py</code>). <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi><mo>&#x02261;</mo><mn>1</mn><mo>&#x02212;</mo><mi>b</mi><mo>&#x0002F;</mo><msub><mi>b</mi><mi>c</mi></msub></mrow></math></span>에 대해</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>상태</th>
+<th><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B4;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 맞춤</th>
+<th style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>n</mi><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mn>30</mn></mrow></math></span>이 되는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></span>: <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mn>3</mn></msup></mrow></math></span></th>
+<th style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></span></th>
+<th style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mn>7</mn></msup></mrow></math></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>적색 극단</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.28</mn><mspace width="0.167em" /><msup><mi>&#x003B4;</mi><mrow><mn>1.14</mn></mrow></msup></mrow></math></span></td>
+<td style="text-align: right;">2.0%</td>
+<td style="text-align: right;">0.036%</td>
+<td style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>6</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>원궤도 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">L</mi><mi>&#x027C2;</mi><mi mathvariant="bold">B</mi></mrow></math></span></td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1.12</mn><mspace width="0.167em" /><msup><mi>&#x003B4;</mi><mrow><mn>1.14</mn></mrow></msup></mrow></math></span></td>
+<td style="text-align: right;">2.2%</td>
+<td style="text-align: right;">0.039%</td>
+<td style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>7</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>6</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>준원궤도 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">L</mi><mo>&#x02225;</mo><mi mathvariant="bold">B</mi></mrow></math></span></td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.94</mn><mspace width="0.167em" /><msup><mi>&#x003B4;</mi><mrow><mn>1.14</mn></mrow></msup></mrow></math></span></td>
+<td style="text-align: right;">2.6%</td>
+<td style="text-align: right;">0.046%</td>
+<td style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>8</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>6</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>청색 극단</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0.78</mn><mspace width="0.167em" /><msup><mi>&#x003B4;</mi><mrow><mn>1.51</mn></mrow></msup></mrow></math></span></td>
+<td style="text-align: right;">7.3%</td>
+<td style="text-align: right;">0.34%</td>
+<td style="text-align: right;">0.016%</td>
+</tr>
+</tbody>
+</table></div>
+<p>지수 30은 시도 횟수 약 10¹³회에 대응하는 예다. 이 조건과 표의 상태에서 n=10⁵이면 상대적인 문턱 변화는 최대 약 0.34%다. 시도 빈도, 노출 시간과 상태 혼합을 지정하지 않고 실제 해리율을 정할 수는 없다.</p>
+<h2 id="sec-8">8. 약한 장의 세차와 궤도 붕괴 [계산]</h2>
+<h3>8.1 Stark 세차</h3>
+<p>1차 섭동에서 각운동량 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">L</mi></mrow></math></span>과 Runge–Lenz 벡터 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">A</mi></mrow></math></span>의 조합 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi mathvariant="bold">L</mi><mi>&#x000B1;</mi><mi mathvariant="bold">A</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>가 장 방향을 축으로 서로 반대로 세차한다. 처음 원궤도(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">A</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>)이고 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">L</mi></mrow></math></span>이 장과 각 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi></mrow></math></span>를 이루면</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>L</mi><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msubsup><mi>L</mi><mn>0</mn><mn>2</mn></msubsup><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msup><mi>cos</mi><mn>2</mn></msup><mi>&#x003B8;</mi><mo>&#x0002B;</mo><msup><mi>sin</mi><mn>2</mn></msup><mi>&#x003B8;</mi><msup><mi>cos</mi><mn>2</mn></msup><msub><mi>&#x003C9;</mi><mi>S</mi></msub><mi>t</mi><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x003C9;</mi><mi>S</mi></msub><mo>&#x0003D;</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mspace width="0.167em" /><mi>b</mi><mspace width="0.167em" /><msub><mi>&#x003C9;</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>&#x0002C;</mo><mspace width="2em" /><mi>e</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>sin</mi><mi>&#x003B8;</mi><mspace width="0.167em" /><mo stretchy="false">&#x0007C;</mo><mi>sin</mi><msub><mi>&#x003C9;</mi><mi>S</mi></msub><mi>t</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0002E;</mo></mrow></math></div>
+
+<p><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>z</mi></msub></mrow></math></span>만 보존되고, 궤도는 주기적으로 이심률 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>sin</mi><mi>&#x003B8;</mi></mrow></math></span>까지 찌그러진다. 수치 적분에서도 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>L</mi><mn>2</mn></msup></mrow></math></span>의 최솟값을 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>L</mi><mn>0</mn><mn>2</mn></msubsup></mrow></math></span>으로 나누면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>cos</mi><mn>2</mn></msup><mi>&#x003B8;</mi></mrow></math></span>(0.5000 대 0.5000), 첫 최소 시각 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x0002F;</mo><msub><mi>T</mi><mi>S</mi></msub><mo>&#x0003D;</mo><mn>0.247</mn><mi>&#x0007E;</mi><mn>0.252</mn></mrow></math></span>(예측 0.250)로 나타났다 <span class="tag calc">계산</span>.</p>
+<p>물리 단위로 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>S</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>2</mn><msqrt><mi>&#x003C0;</mi></msqrt></mrow></mfrac><msqrt><mrow><mfrac><mrow><mi>a</mi></mrow><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>&#x003BC;</mi></mrow></mfrac></mrow></msqrt><mspace width="0.167em" /><mi>B</mi></mrow></math></span>이며 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi></mrow></math></span>가 소거된다.</p>
+<h3>8.2 코어 근접: 어디까지 줄어드는가</h3>
+<p>1차 이론에서 근점 거리는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mo>min</mo></mrow></msub><mo>&#x0003D;</mo><mi>a</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x0007C;</mo><mi>sin</mi><mi>&#x003B8;</mi><mo stretchy="false">&#x0007C;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>까지 줄어든다. 방향이 무작위이면</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mrow><mo>min</mo></mrow></msub><mo>&#x0003C;</mo><mi>&#x003C1;</mi><mi>a</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msqrt><mrow><mn>2</mn><mi>&#x003C1;</mi><mo>&#x02212;</mo><msup><mi>&#x003C1;</mi><mn>2</mn></msup></mrow></msqrt><mo>&#x02248;</mo><msqrt><mrow><mn>2</mn><mi>&#x003C1;</mi></mrow></msqrt><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>4096개 궤도를 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0.02</mn></mrow></math></span>에서 40 세차 주기 동안 추적하면 수치가 이 식에 가깝다(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>5</mn></mrow></msup></mrow></math></span>: 0.0044 대 0.0045; <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math></span>: 0.0442 대 0.0447) <span class="tag calc">계산</span>. 짧은 시간에는 2차 Stark 효과로 두 좌표의 위상이 어긋나 근접이 억제된다.</p>
+<p><strong>두 가지 한정.</strong> 약한 장에서 일부 궤도가 코어 가까이 떨어진다는 위 결과에는 다음 한정이 붙는다(<code>code/03e_referee_checks.py</code>).</p>
+<ul>
+<li><strong>상대론적 근점 이동이 근접을 막는다.</strong> 쿨롱 문제의 상대론적 세차(궤도당 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C0;</mi><msub><mi>&#x003B2;</mi><mi>r</mi></msub><mo>&#x0002F;</mo><msup><mi>&#x02113;</mi><mn>2</mn></msup></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B2;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>v</mi><mn>0</mn></msub><mo>&#x0002F;</mo><mi>c</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02113;</mi><mo>&#x0003D;</mo><mi>L</mi><mo>&#x0002F;</mo><msub><mi>L</mi><mn>0</mn></msub></mrow></math></span>)는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi></mrow></math></span>이 작아질수록 빨라져 Stark 토크를 평균해 버린다. 일반상대론이 Kozai–Lidov 진동을 억제하는 것과 같은 구조다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">L</mi><mi>&#x027C2;</mi><mi mathvariant="bold">B</mi></mrow></math></span>인 궤도의 각운동량 바닥은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x02113;</mi><mrow><mo>min</mo></mrow></msub><mo>&#x02248;</mo><msub><mi>&#x003B2;</mi><mi>r</mi></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B2;</mi><mi>r</mi></msub><mo>&#x0002B;</mo><mn>3</mn><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>이고, 같은 세차를 주는 퍼텐셜 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>&#x003B4;</mi><mo>&#x0002F;</mo><mn>2</mn><msup><mi>r</mi><mn>2</mn></msup></mrow></math></span>로 수치 확인하면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0.005</mn><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>&#x003B4;</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math></span>에서 0.066(추정 0.063), <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0.02</mn><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>&#x003B4;</mi><mo>&#x0003D;</mo><mn>0.02</mn></mrow></math></span>에서 0.295(추정 0.25)다 <span class="tag calc">계산</span>. 이는 근접을 억제할 수 있는 예시다.</li>
+<li><strong>복사 손실과 코어는 구별해야 한다.</strong> 근점에서 한 번에 큰 에너지를 잃으면 궤도 평균이 실패한다. 이 모형은 실제 코어의 크기나 소멸률을 정하지 않는다.</li>
+</ul>
+<h3>8.3 복사 붕괴의 가속</h3>
+<p>이심률이 큰 구간에서 Larmor 출력이 급증한다. Stark 한 주기 평균 출력은 원궤도 값의 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>배다:</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>G</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x027E8;</mo><mfrac><mrow><mn>1</mn><mo>&#x0002B;</mo><msup><mi>e</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>2</mn></mrow><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mn>2</mn></msup><msup><mo stretchy="false">&#x00029;</mo><mrow><mn>5</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x027E9;</mo></mrow><mrow><mi>&#x003D5;</mi></mrow></msub><mo>&#x0002C;</mo><mspace width="1em" /><msup><mi>e</mi><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>sin</mi><mn>2</mn></msup><mi>&#x003B8;</mi><msup><mi>sin</mi><mn>2</mn></msup><mi>&#x003D5;</mi><mi>;</mi><mspace width="2em" /><mi>G</mi><mo>&#x02243;</mo><mfrac><mrow><mn>2</mn></mrow><mrow><mi>&#x003C0;</mi><msup><mi>cos</mi><mn>4</mn></msup><mi>&#x003B8;</mi></mrow></mfrac><mtext>&#x000A0;</mtext><mo stretchy="false">&#x00028;</mo><mi>&#x003B8;</mi><mo>&#x02192;</mo><msup><mn>90</mn><mo>&#x02218;</mo></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>붕괴가 진행되면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>z</mi></msub><mo>&#x0002F;</mo><mi>L</mi></mrow></math></span> 비가 변하므로 <strong>수명</strong> 단축은 초기 출력 증폭 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi></mrow></math></span>보다 작다. 영년(secular) 모형으로 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>0.01</mn><msub><mi>a</mi><mn>0</mn></msub></mrow></math></span>까지의 수명을 적분하면 다음과 같다 <span class="tag calc">계산</span>.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0007C;</mo><mi>cos</mi><msub><mi>&#x003B8;</mi><mn>0</mn></msub><mo>&#x0007C;</mo></mrow></math></span></th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">0.9</th>
+<th style="text-align: right;">0.7</th>
+<th style="text-align: right;">0.5</th>
+<th style="text-align: right;">0.3</th>
+<th style="text-align: right;">0.1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>초기 출력 증폭 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi></mrow></math></span></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.4</td>
+<td style="text-align: right;">3.2</td>
+<td style="text-align: right;">11.1</td>
+<td style="text-align: right;">80.8</td>
+<td style="text-align: right;">6380</td>
+</tr>
+<tr>
+<td>수명 단축 배수 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi></mrow></math></span></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.3</td>
+<td style="text-align: right;">2.5</td>
+<td style="text-align: right;">6.9</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">2300</td>
+</tr>
+</tbody>
+</table></div>
+<p>방향이 무작위일 때 수명이 2배 이상 줄어드는 비율은 76.5%, 10배 이상 45%, 100배 이상 23%다(출력 증폭 기준으로는 각각 80%, 51%, 28%).</p>
+<p><strong>직접 검증.</strong> 복사 반작용 항(Landau–Lifshitz 축약형)을 넣은 운동방정식을 직접 적분해 수명을 쟀다(<code>code/03d_radiative_collapse_in_field.py</code>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003F5;</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>5</mn></mrow></msup></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0.05</mn></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>0.2</mn><msub><mi>a</mi><mn>0</mn></msub></mrow></math></span>까지):</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;"><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B8;</mi><mn>0</mn></msub></mrow></math></span></th>
+<th style="text-align: right;">외부장이 없을 때의 수명(법칙)</th>
+<th style="text-align: right;">외부장이 없을 때의 직접 적분</th>
+<th style="text-align: right;">장 속 직접 적분</th>
+<th style="text-align: right;">영년 모형</th>
+<th style="text-align: right;">단축 배수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0°</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">16721</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">0.99</td>
+</tr>
+<tr>
+<td style="text-align: right;">30°</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">11675</td>
+<td style="text-align: right;">11536</td>
+<td style="text-align: right;">1.42</td>
+</tr>
+<tr>
+<td style="text-align: right;">45°</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">6739</td>
+<td style="text-align: right;">6659</td>
+<td style="text-align: right;">2.45</td>
+</tr>
+<tr>
+<td style="text-align: right;">60°</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">2378</td>
+<td style="text-align: right;">2340</td>
+<td style="text-align: right;">6.95</td>
+</tr>
+<tr>
+<td style="text-align: right;">75°</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">16533</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">239</td>
+<td style="text-align: right;">68.7</td>
+</tr>
+</tbody>
+</table></div>
+<p>직접 적분과 영년 모형이 표의 다섯 경우에 약 2% 이내로 일치한다.</p>
+<p><strong>의미와 조건.</strong> 이 비율은 등방 초기 원궤도의 모형 결과다. 전제는 세 가지다. Stark 주기가 복사 수명보다 짧을 것, 장의 방향이 그동안 쌍에 대해 고정돼 있을 것, 그리고 §8.2의 상대론적 세차가 Stark 세차보다 느릴 것(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>cos</mi><mi>&#x003B8;</mi><mo>&#x0226B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>v</mi><mn>0</mn></msub><mo>&#x0002F;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msqrt><mrow><mn>3</mn><mi>b</mi></mrow></msqrt></mrow></math></span>인 방향에서는 성립).</p>
+<hr />
+<h2 id="sec-9">9. 진공 수명과 공급량</h2>
+<h3>9.1 결맞은 복사 [계산]</h3>
+<p>r은 두 극의 상대 벡터다. 파장에 비해 궤도가 작으면 원거리 횡장의 진폭은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02211;</mo><msub><mi>g</mi><mi>i</mi></msub><msub><mi mathvariant="bold">a</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mi>g</mi><mover><mrow><mi mathvariant="bold">r</mi></mrow><mo>&#x000A8;</mo></mover></mrow></math></span>에 비례한다. 반대 부호와 반대 가속도가 겹친다. 각 극의 출력만 더할 때보다 총 출력이 두 배다. 외부장이 없을 때의 원궤도에서</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>P</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><mi>K</mi></mrow><mrow><mn>3</mn><msup><mi>c</mi><mn>3</mn></msup></mrow></mfrac><mo stretchy="false">&#x0007C;</mo><mover><mrow><mi mathvariant="bold">r</mi></mrow><mo>&#x000A8;</mo></mover><msup><mo stretchy="false">&#x0007C;</mo><mn>2</mn></msup><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><msup><mi>K</mi><mn>3</mn></msup></mrow><mrow><mn>3</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup><msup><mi>c</mi><mn>3</mn></msup><msup><mi>a</mi><mn>4</mn></msup></mrow></mfrac><mo>&#x0002C;</mo><mspace width="1em" /><mover><mi>a</mi><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>&#x02212;</mo><mfrac><mrow><mn>4</mn><msup><mi>K</mi><mn>2</mn></msup></mrow><mrow><mn>3</mn><msup><mi>&#x003BC;</mi><mn>2</mn></msup><msup><mi>c</mi><mn>3</mn></msup><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x003C4;</mi><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><msup><mi>&#x003BC;</mi><mn>2</mn></msup><msup><mi>c</mi><mn>3</mn></msup><msup><mi>a</mi><mn>3</mn></msup></mrow><mrow><mn>4</mn><msup><mi>K</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>15에서 각 방향 복사장을 구면 적분하고 궤도 에너지 변화를 수치 적분했다. 끝 반경 10⁻⁴a에서 제외한 시간은 전체의 10⁻¹²이다. 10¹⁰ GeV, 1.17 μm에서 상대속도는 약 1.07×10⁻⁹c, 각운동량은 약 3.19×10¹⁰ℏ다. 이때 고전 장거리와 결맞음 근사가 일관된다. 근점의 상대론적 운동, 코어 소멸, 차폐와 매질 복사는 이 검산 밖이다. 강한 자기 결합상수만으로 저양자수에 외삽할 수 없다.</p>
+<p>[문헌·계산] 가우스 자연단위에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>g</mi><mn>2</mn></msup><mo>&#x0003D;</mo><msub><mi>&#x003B1;</mi><mi>m</mi></msub></mrow></math></span>로 쓰면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi><mo>&#x0003D;</mo><msup><mi>n</mi><mn>6</mn></msup><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>m</mi><msubsup><mi>&#x003B1;</mi><mi>m</mi><mn>5</mn></msubsup><mo stretchy="false">&#x00029;</mo></mrow></math></span>. Dicus–Teplitz(1983) 식 (1)~(4)는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>n</mi></msub><mo>&#x0003D;</mo><mn>2</mn><mi>a</mi></mrow></math></span>에 해당하는 에너지 표기와 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mi>n</mi></msub><mo>&#x0003D;</mo><mi>g</mi><mi>B</mi><msub><mi>r</mi><mi>n</mi></msub></mrow></math></span>으로 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0221D;</mo><msup><mi>m</mi><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup><msup><mi>B</mi><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>4</mn></mrow></msup></mrow></math></span> 및 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi><mo>&#x02243;</mo><msup><mi>n</mi><mn>6</mn></msup><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>m</mi><msubsup><mi>&#x003B1;</mi><mi>m</mi><mn>5</mn></msubsup><mo stretchy="false">&#x00029;</mo></mrow></math></span>를 제시한다. 두 식을 합치면 수명의 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>m</mi><mn>2</mn></msup><msup><mi>B</mi><mrow><mo>&#x02212;</mo><mn>3</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow></math></span> 의존성이 바로 나온다. Blanco-Pillado–Olum(이하 BPO) 식 (6)도 같은 반경 a로 비교하면 여기의 두 배다. 두 배 차이는 결맞은 합과 독립 출력 합의 차이에 해당한다. 각 저자가 쓴 근사의 상세 의도는 단정하지 않는다.</p>
+<h3>9.2 지구장에 들어오는 시점 [계산]</h3>
+<p><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">L</mi><mo>&#x02225;</mo><mi mathvariant="bold">B</mi></mrow></math></span>인 원궤도에서 무차원 원통 반경을 s라 두면 유효 퍼텐셜은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><msup><mi>s</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mi>r</mi><mo>&#x02212;</mo><mi>b</mi><mi>z</mi></mrow></math></span>. 평형에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>s</mi><mn>4</mn></msup><mo>&#x0003D;</mo><msup><mi>r</mi><mn>3</mn></msup></mrow></math></span>이고 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msup><mi>r</mi><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow></math></span>로 놓으면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><msup><mi>y</mi><mn>4</mn></msup><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mi>y</mi></mrow></msqrt></mrow></math></span>. 최댓값은 y=8/9에서 0.20809836이다. 퍼텐셜 기울기와 헤시안 행렬식이 동시에 0이 되는 점을 수치로 구해 확인했다(16).</p>
+<p>50 μT를 단열적으로 걸었을 때 이 방향에서 허용되는 인가 전 반경의 한계는 1.17035 μm다. <strong>보관 시작 때부터</strong> 이 크기 이하에 두고 외부장이 없을 때의 복사식을 쓰면 45억 년과 138억 년에 각각 1.394×10⁸, 2.440×10⁸ GeV가 필요하다. 1 TeV이면 약 0.232년이다. 장 속 실제 방출률은 달라질 수 있어 이 조합은 척도다. 약한 장과 궤도 기울기의 효과도 §8의 조건을 확인해야 한다.</p>
+<p>반대로 외부장 없이 진화한 뒤 지구장에 도착하면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mi>f</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>t</mi></mrow></math></span>. 10⁸ GeV, 초기 약 2.147 μm로 출발한 원궤도는 138억 년 뒤 0.702 μm가 된다. 미분방정식 적분도 같은 결과다. 이때 50 μT에 단열 진입할 수 있고 외부장이 없을 때의 잔여 수명은 5.01억 년이다. 초기에 약 14.9 μT 이상을 걸면 같은 예가 성립하지 않는다. 이는 궤도 반례다. 초기 플라스마를 통과하는 실제 생성 모형은 아니다. 현재 결합에너지의 보편적 상한이나 유물의 질량 분포를 이 수명만으로 정할 수 없다. 초기 반경 제한을 적용할 때의 질량 척도는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><msup><mi>K</mi><mrow><mn>1</mn><mo>&#x0002F;</mo><mn>4</mn></mrow></msup><mo stretchy="false">&#x00028;</mo><mi>g</mi><mi>B</mi><mo>&#x0002F;</mo><mi>&#x003BA;</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mn>3</mn><mo>&#x0002F;</mo><mn>4</mn></mrow></msup><msqrt><mrow><mi>t</mi><mo>&#x0002F;</mo><msup><mi>c</mi><mn>3</mn></msup></mrow></msqrt></mrow></math></span>다.</p>
+<h3>9.3 서로 독립이던 자유 극의 포획 [계산·문헌]</h3>
+<p><strong>현재의 희박 기체.</strong> 근점 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>p</mi></msub></mrow></math></span>인 포물선에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>t</mi><mo>&#x0003D;</mo><msup><mi>r</mi><mn>2</mn></msup><mi>d</mi><mi>&#x003B8;</mi><mo>&#x0002F;</mo><msqrt><mrow><mn>2</mn><mi>K</mi><msub><mi>r</mi><mi>p</mi></msub><mo>&#x0002F;</mo><mi>&#x003BC;</mi></mrow></msqrt></mrow></math></span>를 §9.1 출력에 넣는다. 한 번의 복사 손실이 입사 에너지를 넘는 조건은</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x00394;</mi><mi>E</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x003C0;</mi><msup><mi>K</mi><mrow><mn>5</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow><mrow><mn>2</mn><msqrt><mn>2</mn></msqrt><mspace width="0.167em" /><msup><mi>&#x003BC;</mi><mrow><mn>3</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup><msup><mi>c</mi><mn>3</mn></msup><msubsup><mi>r</mi><mi>p</mi><mrow><mn>5</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msubsup></mrow></mfrac><mo>&#x02265;</mo><mfrac><mrow><mi>&#x003BC;</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mi>&#x003C0;</mi><mo stretchy="false">&#x00028;</mo><msubsup><mi>r</mi><mi>p</mi><mn>2</mn></msubsup><mo>&#x0002B;</mo><mn>2</mn><mi>K</mi><msub><mi>r</mi><mi>p</mi></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003BC;</mi><msup><mi>v</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>15의 쌍곡선 적분과 경계 에너지가 0.03% 이내에서 맞는다. 10¹⁰ GeV, 상대속도 10⁻³c, 각 입자의 밀도 환산에도 같은 속도를 택한다. 두 부호 합 F=8×10⁻¹⁶을 예로 넣으면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><mn>4</mn><mi>&#x003C0;</mi><mi>F</mi><mo>&#x0002F;</mo><mi>v</mi></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mn>3.97</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>35</mn></mrow></msup></mrow></math></span> cm², <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>n</mi><mn>2</mn></msup><mi>&#x003C3;</mi><mi>v</mi><mo>&#x0002F;</mo><mn>4</mn><mo>&#x0003D;</mo><mn>3.35</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>71</mn></mrow></msup></mrow></math></span> cm⁻³ s⁻¹이다. 같은 기체에서 100억 년간 모두 보존해도 환산 F는 2.52×10⁻⁴⁷이다. 경계에서 방출 에너지는 근점 각주파수에 해당하는 광자 에너지의 0.078배에 그친다. 고전 연속 포획률 자체가 불확실하며 이심률도 매우 크다. 현재의 균질한 기체에서 이 과정이 큰 원궤도를 공급한다는 근거는 약하다. [추론]</p>
+<p><strong>초기 우주.</strong> 부호별 자유 극 수밀도/엔트로피 밀도를 Y, 쌍의 비를 Z라 한다. BPO §III 식 (15)~(18)의 열평균을 사용하되 계수를 검산했다. 자연단위로</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>Z</mi><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mi>s</mi><mi>&#x027E8;</mi><mi>&#x003C3;</mi><mi>v</mi><mi>&#x027E9;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>Y</mi><mi>i</mi></msub><mo>&#x02212;</mo><mi>Z</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0002C;</mo><mspace width="1em" /><mi>&#x027E8;</mi><mi>&#x003C3;</mi><mi>v</mi><mi>&#x027E9;</mi><mo>&#x0003D;</mo><mi>C</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B1;</mi><mi>m</mi></msub><mo>&#x0002F;</mo><mi>m</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo>&#x0002F;</mo><msub><mi>T</mi><mi>M</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mrow><mn>9</mn><mo>&#x0002F;</mo><mn>10</mn></mrow></msup><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>BPO 식 (17)은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi><mo>&#x0003D;</mo><msup><mi>&#x003C0;</mi><mrow><mn>7</mn><mo>&#x0002F;</mo><mn>5</mn></mrow></msup><mo>&#x0002F;</mo><mn>2</mn><mo>&#x0003D;</mo><mn>2.483</mn></mrow></math></span>이다. 위 포물선의 집속항을 상대속도 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi><mo>&#x0003D;</mo><mn>2</mn><mi>x</mi><msqrt><mrow><msub><mi>T</mi><mi>M</mi></msub><mo>&#x0002F;</mo><mi>m</mi></mrow></msqrt></mrow></math></span>, 확률밀도 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><msup><mi>x</mi><mn>2</mn></msup><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msup><mi>x</mi><mn>2</mn></msup></mrow></msup><mo>&#x0002F;</mo><msqrt><mi>&#x003C0;</mi></msqrt></mrow></math></span>로 평균하면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi><mo>&#x0003D;</mo><mn>8</mn><mi>&#x003C0;</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003C0;</mi><mo>&#x0002F;</mo><msqrt><mn>2</mn></msqrt><msup><mo stretchy="false">&#x00029;</mo><mrow><mn>0.4</mn></mrow></msup><msup><mn>2</mn><mrow><mo>&#x02212;</mo><mn>1.8</mn></mrow></msup><mi>&#x00393;</mi><mo stretchy="false">&#x00028;</mo><mn>0.6</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>&#x00393;</mi><mo stretchy="false">&#x00028;</mo><mn>1.5</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>16.69</mn></mrow></math></span>다. 속도 수치 적분으로도 확인했다. 두 처방은 속도 지수만 같고 계수가 6.72배 다르다. 전하·질량 정의와 포획 근사 차이를 완전히 분리하지 못해 정규화는 미해결이다.</p>
+<p>[계산] BPO 식 (23)에 논문의 1 MeV, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>g</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mn>34</mn></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mrow><mn>11</mn></mrow></msup></mrow></math></span> GeV, 비환산 플랑크 질량 1.22×10¹⁹ GeV를 넣으면 Y²의 계수는 7.52×10¹⁰이다. 인쇄된 (24)의 4×10⁶은 이 대입으로 나오지 않는다. 아래는 (17)부터 계산한 별도 예다.</p>
+<p><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>T</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mn>50</mn></mrow></math></span> keV에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>T</mi><mi>f</mi></msub><mo>&#x0003D;</mo><mn>0.8</mn></mrow></math></span> eV까지 복사 지배로 근사한다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><mn>2</mn><msup><mi>&#x003C0;</mi><mn>2</mn></msup><mo stretchy="false">&#x00028;</mo><mn>3.91</mn><mo stretchy="false">&#x00029;</mo><msup><mi>T</mi><mn>3</mn></msup><mo>&#x0002F;</mo><mn>45</mn></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>H</mi><mo>&#x0003D;</mo><mn>1.66</mn><msqrt><mrow><mn>3.36</mn></mrow></msqrt><msup><mi>T</mi><mn>2</mn></msup><mo>&#x0002F;</mo><msub><mi>M</mi><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">l</mi></mrow></msub></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>T</mi><mi>M</mi></msub><mo>&#x0003D;</mo><msub><mi>T</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo>&#x0002F;</mo><msub><mi>T</mi><mi>i</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mi>p</mi></msup></mrow></math></span>로 두고 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>J</mi><mo>&#x0003D;</mo><msubsup><mo>&#x0222B;</mo><mrow><msub><mi>T</mi><mi>f</mi></msub></mrow><mrow><msub><mi>T</mi><mi>i</mi></msub></mrow></msubsup><mi>s</mi><mi>&#x027E8;</mi><mi>&#x003C3;</mi><mi>v</mi><mi>&#x027E9;</mi><mi>d</mi><mi>T</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>H</mi><mi>T</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>를 구한다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo>&#x0003D;</mo><mn>0.9</mn><mi>p</mi><mo>&#x02212;</mo><mn>1</mn></mrow></math></span>이면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>J</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>i</mi></msub><mi>&#x027E8;</mi><mi>&#x003C3;</mi><mi>v</mi><msub><mi>&#x027E9;</mi><mi>i</mi></msub><mo>&#x0002F;</mo><msub><mi>H</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">[</mo><mo stretchy="false">&#x00028;</mo><msub><mi>T</mi><mi>i</mi></msub><mo>&#x0002F;</mo><msub><mi>T</mi><mi>f</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mi>d</mi></msup><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">]</mo><mo>&#x0002F;</mo><mi>d</mi></mrow></math></span>다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Z</mi><mo>&#x0003D;</mo><msubsup><mi>Y</mi><mi>i</mi><mn>2</mn></msubsup><mi>J</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msub><mi>Y</mi><mi>i</mi></msub><mi>J</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>는 시간에 대한 수치 적분과 상대오차 10⁻⁹ 이내에서 일치한다.</p>
+<p>[계산] <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>Y</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>26</mn></mrow></msup></mrow></math></span>, C=2.483, 현재 엔트로피 밀도 3000 cm⁻³, 국소 증폭 2×10⁵, 속도 10⁻³c, 소실 0을 가정한 예(16). p=1은 열평형, p=2는 자유 팽창 냉각이다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">m (GeV)</th>
+<th style="text-align: right;">p</th>
+<th style="text-align: right;">Z</th>
+<th style="text-align: right;">현재 국소 쌍 F</th>
+<th style="text-align: right;">1 km²·10년 유입</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">10⁹</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6.27×10⁻⁴⁰</td>
+<td style="text-align: right;">8.97×10⁻²⁵</td>
+<td style="text-align: right;">8.89×10⁻⁶</td>
+</tr>
+<tr>
+<td style="text-align: right;">10⁹</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8.04×10⁻³⁷</td>
+<td style="text-align: right;">1.15×10⁻²¹</td>
+<td style="text-align: right;">0.0114</td>
+</tr>
+<tr>
+<td style="text-align: right;">10¹⁰</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4.98×10⁻⁴¹</td>
+<td style="text-align: right;">7.12×10⁻²⁶</td>
+<td style="text-align: right;">7.06×10⁻⁷</td>
+</tr>
+<tr>
+<td style="text-align: right;">10¹⁰</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6.39×10⁻³⁸</td>
+<td style="text-align: right;">9.14×10⁻²³</td>
+<td style="text-align: right;">9.07×10⁻⁴</td>
+</tr>
+<tr>
+<td style="text-align: right;">10¹⁶</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1.60×10⁻⁴⁴</td>
+<td style="text-align: right;">2.30×10⁻²⁹</td>
+<td style="text-align: right;">2.28×10⁻¹⁰</td>
+</tr>
+</tbody>
+</table></div>
+<p>[추론] 10¹⁰ GeV에서 한 건에 필요한 Y는 각각 1.19×10⁻²³과 3.32×10⁻²⁵이다. 살아남는 비율과 검출 효율의 곱이 ε이면 희박한 한계에서 필요 Y는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002F;</mo><msqrt><mi>&#x003F5;</mi></msqrt></mrow></math></span>배다. 자유 극에도 같은 국소 증폭을 적용하면 예시 Y의 <strong>부호당</strong> F가 1.43×10⁻¹¹이 되어 NOvA 가정과 양립하지 않는다. 부호당 기준 8×10⁻¹⁶만 허용해도 Y는 5.59×10⁻³¹로 줄고 쌍 수는 약 3.12×10⁻⁹배가 된다. 양 부호 합에 제한을 걸면 더 작다. 하전 입자가 은하장에서 가속·유출되면 같은 증폭 가정부터 깨진다.</p>
+<h3>9.4 공급 계산이 놓치는 것 [미확인·추론]</h3>
+<p>BPO 식 (12)~(14)의 e⁺e⁻ 소멸 전 마찰 시간/Hubble 시간은 10¹⁰ GeV에서 약 3.65×10⁻⁹이다. 산란원이 10⁹분의 1로 줄었다고 기계적으로 늘려도 약 3.65에 불과하다. 정확한 소멸기 전하 밀도와 속도, 재이온화, 재해리, 광자 방출 확률, 물질 지배기, 자기장 이력과 초기 상관이 필요하다. p=2의 적분은 특히 낮은 온도 끝에 민감하다. 표의 두 냉각 모형은 가능한 모든 이력의 경계가 아니다. 상전이에서 직접 생긴 쌍, 세 입자 포획과 과밀 영역은 이 계산에서 제외했다.</p>
+<h3>9.5 자연 자기장의 영향 [계산·추론]</h3>
+<p>09의 느린 인가 모형에서 가장 큰 임계 b=0.3834를 적용하면 0.3 nT에서는 약 0.65 mm, 50 μT에서는 약 1.59 μm, 10⁸ T에서는 약 1.12 pm보다 큰 쌍이 장벽을 넘을 수 있다. 균일장 근사, 변화 시간, 체류 시간과 복사, 강한 장에서의 미시 모형이 필요하다. 반면 자유 극은 0.1 nT를 따라 1 pc 이동할 때 약 6.34×10⁷ GeV의 일을 받는다(18). 가벼운 자유 극에 대해 은하 속도 10⁻³c를 자동으로 대입하면 안 된다.</p>
+<h2 id="sec-10">10. 물질 속에서 갈라지는 경로</h2>
+<h3>10.1 정적 고정 [계산]</h3>
+<p>방향과 장소에 무관하고 양쪽에 같은 최대 고정력 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>p</mi></msub></mrow></math></span>가 있다고 가정한다. 다른 힘이 없으면 간격 d의 정적 평형에는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mo>&#x0002F;</mo><msup><mi>d</mi><mn>2</mn></msup><mo>&#x02264;</mo><msub><mi>f</mi><mi>p</mi></msub></mrow></math></span>가 필요하다. 삼각부등식에 따라 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi><mi>B</mi><mo>&#x0003E;</mo><msub><mi>f</mi><mi>p</mi></msub><mo>&#x0002B;</mo><mi>K</mi><mo>&#x0002F;</mo><msup><mi>d</mi><mn>2</mn></msup></mrow></math></span>이면 기존 자리가 두 극을 붙잡을 수 없다. 따라서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><mo>&#x0003E;</mo><mn>2</mn><msub><mi>f</mi><mi>p</mi></msub><mo>&#x0002F;</mo><mi>g</mi></mrow></math></span>면 충분하다. 이탈 뒤 이동 방향, 재포획, 복합체 해리, 시료 밖 도달은 이 식으로 알 수 없다. 내부 자화, 서로 다른 결함, 열 활성화가 있으면 단일 문턱 모형을 다시 세워야 한다.</p>
+<h3>10.2 기존 시료 검색 [문헌·추론]</h3>
+<p>Jeon–Longo의 15 cm는 장치 지름이다. 표 I에는 운석, 퇴적암 등 743개가 넘는 시료가 있다. 모든 조각을 15 cm 정육면체로 간주할 수 없다. Bendtz 외의 23.4 kg은 별도 시료군이다. 완전히 통과한 시료의 순 계단만 쓰는 검색에서 두 부호가 같은 조각에 있으면 상쇄된다. 과거 강자장 추출 검색의 해석에는 장 세기 외에도 추출 뒤 속도, 감응 시간과 이동 경로가 필요하다(기존 문헌 메모 E). 실제 쌍 감도는 미확인이다.</p>
+<h3>10.3 평균 저지와 관측량 [문헌·계산]</h3>
+<p>한 극의 양의 저지력을 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>d</mi><mi>E</mi><mo>&#x0002F;</mo><mi>d</mi><mi>x</mi></mrow></math></span>, 질량 저지를 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi><mo>&#x0003D;</mo><mi>f</mi><mo>&#x0002F;</mo><mi>&#x003C1;</mi></mrow></math></span>라 한다. 전자, 원자·핵 반동, 격자, 여기, 포획에서 보이는 빛의 비율은 다르다. 빠른 극의 직선 충격 근사에서는 투영 간격 d 밖에서 전자에 가하는 두 충격이 상쇄되어 두 독립 극 대비 손실비가 대략 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo>&#x0002F;</mo><msub><mi>b</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><msub><mi>b</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0002F;</mo><msub><mi>b</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>다(10, 두 절단 사이). 느린 극의 절연체 반응이나 검출 수용도로 사용할 수 없다.</p>
+<p>[문헌·총설] Patrizii–Spurio 그림 2(a)의 고밀도 Si에서 눈으로 읽은 총 저지는 β≈1.5×10⁻⁴ 부근 약 1.2~1.3 GeV/cm, 10⁻³ 근처 약 0.15 GeV/cm다. 4.3 g/cm³로 나누면 각각 약 0.28~0.30 및 0.035 GeV cm²/g다. 눈금 오차 약 30% 외에 <strong>점선 보간</strong>과 물질 차이가 있다. 이 그림은 총량을 채널별로 분해하지 못한다. 띠틈이 있는 SiO₂, 얼음, 액체 섬광체 각각의 값은 미확인이다.</p>
+<h3>10.4 감속과 상대 운동 [계산]</h3>
+<p><strong>충돌의 독립성.</strong> 한 극의 짧은 시간 운동량 증분의 공분산 행렬을 시간으로 나눈 것의 대각합을 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>p</mi></msub></mrow></math></span>라 한다. 정지한 자유 표적 M에 독립 포아송 충돌로 운동량 q를 넘긴다면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mo>&#x0003D;</mo><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>M</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>라서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>p</mi></msub><mo>&#x0003D;</mo><mn>2</mn><mi>M</mi><mi>V</mi><msub><mi>f</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub></mrow></math></span>이다. 양쪽 극의 증분에 같은 분산, 정규화한 교차 공분산의 대각합 χ를 쓰면 상대 운동량은 차의 절반이므로 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>&#x003C7;</mi><mo stretchy="false">&#x00029;</mo><msub><mi>D</mi><mi>p</mi></msub><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>, 가열률은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>&#x003BC;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>다. 반동 외 여기에 Δ가 들면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mo>&#x0003D;</mo><msup><mi>q</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>M</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x00394;</mi></mrow></math></span>다. 같은 f로도 가열이 달라진다. 표적의 초기 운동, 결정의 집단 모드와 비탄성 포획은 별도다.</p>
+<p>등방 고정 간격 d의 경로가 횡방향 0.1 nm 이내로 겹치는 비율은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02212;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>0.1</mn><mspace width="0.167em" /><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">m</mi></mrow><mo>&#x0002F;</mo><mi>d</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></msqrt></mrow></math></span>. d=20 nm에서 1.25×10⁻⁵, 2.25 nm에서 9.88×10⁻⁴다. 큰 궤도의 국소 핵 충격에 독립 가정은 합리적이다. [추론] 이 비율은 χ의 측정값이 아니다. 장축 정렬, 시간차, 결정 채널, 장거리 전자 반응과 수축 말기에는 새 계산이 필요하다. 부호가 반대이면 공통 장이 오히려 상대 운동을 강화할 수도 있다.</p>
+<p><strong>단면적.</strong> 직선 핵 충격 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0003D;</mo><mi>Z</mi><mi>&#x0210F;</mi><mo>&#x0002F;</mo><mi>b</mi></mrow></math></span>를 적분하면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msub><mi>n</mi><mi>t</mi></msub><mi>&#x003C0;</mi><mo stretchy="false">&#x00028;</mo><mi>Z</mi><mi>&#x0210F;</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mi>ln</mi><mo stretchy="false">&#x00028;</mo><msub><mi>b</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0002F;</mo><msub><mi>b</mi><mrow><mo>min</mo></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>M</mi></mrow></math></span>이다. 17에서 Si, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mrow><mo>min</mo></mrow></msub><mo>&#x0003D;</mo><mi>Z</mi><mi>&#x0210F;</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>M</mi><mi>V</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0003D;</mo><mn>0.885</mn><msub><mi>a</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">r</mi></mrow></msub><msup><mi>Z</mi><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>3</mn></mrow></msup></mrow></math></span>, β=10⁻³에 1.17 MeV cm²/g. 하한 절단 근처 큰 각 산란과 전자 차폐를 단순화한 로그 근사다.</p>
+<p>[문헌·계산] Bracci 외 원문 p.17의 He 보간 퍼텐셜은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>U</mi><mo>&#x0003D;</mo><mn>1.36057</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>0.084</mn><mo>&#x0002B;</mo><mn>0.0246</mn><mi>x</mi><mo>&#x0002B;</mo><msup><mi>x</mi><mn>4</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math></span> eV, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x0003D;</mo><mi>r</mi><mo>&#x0002F;</mo><msub><mi>a</mi><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow></math></span>. 17에서 직선 충격과 회전점부터 적분한 고전 산란각으로 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>&#x0003D;</mo><mo>&#x0222B;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>cos</mi><mi>&#x003B8;</mi><mo stretchy="false">&#x00029;</mo><mn>2</mn><mi>&#x003C0;</mi><mi>b</mi><mspace width="0.167em" /><mi>d</mi><mi>b</mi></mrow></math></span>를 구했다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>β</th>
+<th style="text-align: right;">직선 충격 Å²</th>
+<th style="text-align: right;">고전 산란 Å²</th>
+<th style="text-align: right;">직선 저지 MeV/cm (2×10²² 원자/cm³)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10⁻⁴</td>
+<td style="text-align: right;">0.102</td>
+<td style="text-align: right;">0.113</td>
+<td style="text-align: right;">7.61</td>
+</tr>
+<tr>
+<td>2×10⁻⁴</td>
+<td style="text-align: right;">0.00638</td>
+<td style="text-align: right;">0.00655</td>
+<td style="text-align: right;">1.90</td>
+</tr>
+<tr>
+<td>10⁻³</td>
+<td style="text-align: right;">1.02×10⁻⁵</td>
+<td style="text-align: right;">1.02×10⁻⁵</td>
+<td style="text-align: right;">0.0761</td>
+</tr>
+</tbody>
+</table></div>
+<p>[추론] 속도 독립 퍼텐셜을 빠르게 지나면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0221D;</mo><mn>1</mn><mo>&#x0002F;</mo><mi>V</mi></mrow></math></span>, 저지는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>V</mi><mrow><mo>&#x02212;</mo><mn>2</mn></mrow></msup></mrow></math></span>다. 두 계산의 일치는 같은 He 퍼텐셜 안의 검산이다. Si·O의 계수, 준위 교차, 이온화, 원자 반동과 핵 반동의 분리 여부를 보장하지 않는다. 같은 입자의 두 충격은 이상적인 중심력과 횡방향 로런츠 충격이라면 직교하지만 실제 매질에서 중복 합산이 없는지 확인해야 한다.</p>
+<p><strong>감쇠와 잡음의 분리.</strong> <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo>&#x0003D;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><msub><mi>V</mi><mn>0</mn></msub><mo>&#x0002F;</mo><mi>V</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>, 궤도 평균을 취한다. 여기서 C는 상대속도의 종방향 성분 제곱 평균을 전체 속력 제곱 평균으로 나눈 값이다. 저지 벡터의 종·횡 미분은 각각 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>f</mi><mo>&#x0002F;</mo><mi>d</mi><mi>V</mi><mo>&#x0002C;</mo><mi>f</mi><mo>&#x0002F;</mo><mi>V</mi></mrow></math></span>. 상대속도가 V보다 훨씬 작고 C가 일정하면 양의 결합에너지 E의 평균 변화는</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>d</mi><mi>E</mi><mo>&#x0002F;</mo><mi>d</mi><mi>u</mi><mo>&#x0003D;</mo><mn>2</mn><mo stretchy="false">[</mo><mn>1</mn><mo>&#x02212;</mo><mi>C</mi><mo>&#x0002B;</mo><mi>C</mi><mspace width="0.167em" /><mi>d</mi><mi>ln</mi><mi>f</mi><mo>&#x0002F;</mo><mi>d</mi><mi>ln</mi><mi>V</mi><mo stretchy="false">]</mo><mi>E</mi><mo>&#x02212;</mo><mi>H</mi><mo>&#x0002C;</mo><mspace width="1em" /><mi>H</mi><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mi>j</mi></munder><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>&#x003C7;</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo><msub><mi>M</mi><mi>j</mi></msub><msup><mi>V</mi><mn>2</mn></msup><msub><mi>f</mi><mrow><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow><mo>&#x0002C;</mo><mi>j</mi></mrow></msub><mo>&#x0002F;</mo><mi>f</mi><mo>&#x0002E;</mo></mrow></math></div>
+
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>G</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>V</mi><mn>0</mn></msub><mo>&#x0002F;</mo><mi>V</mi><msup><mo stretchy="false">&#x00029;</mo><mrow><mn>2</mn><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo></mrow></msup><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>V</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>V</mi><mo stretchy="false">&#x00029;</mo><msup><mo stretchy="false">]</mo><mrow><mn>2</mn><mi>C</mi></mrow></msup><mo>&#x0002C;</mo><mspace width="2em" /><mi>E</mi><mo>&#x0003D;</mo><mi>G</mi><mo stretchy="false">&#x00028;</mo><msub><mi>E</mi><mi>i</mi></msub><mo>&#x02212;</mo><mi>I</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="1em" /><mi>I</mi><mo>&#x0003D;</mo><msubsup><mo>&#x0222B;</mo><mn>0</mn><mi>u</mi></msubsup><mi>H</mi><mo>&#x0002F;</mo><mi>G</mi><mspace width="0.167em" /><mi>d</mi><msup><mi>u</mi><mi>&#x02032;</mi></msup><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>선형 마찰만 있으면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0002F;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>V</mi><mo>&#x0002F;</mo><msub><mi>V</mi><mn>0</mn></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math></span>. 전부 독립 탄성이고 선형이면 최종 I는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi><msubsup><mi>V</mi><mn>0</mn><mn>2</mn></msubsup><mo>&#x0002F;</mo><mn>4</mn></mrow></math></span>. 일반적으로 I는 <strong>평균 방정식의 에너지 척도</strong>다. 흡수된 궤도까지 평균을 연장해 부호로 개별 해리를 판정할 수 없다.</p>
+<p>[계산] 17의 별도 적분. Si 표적 28 u, C=1/3, β=10⁻³에서 10⁻⁶까지. S 단위는 GeV cm²/g. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>e</mi></msub><mo>&#x0003D;</mo><msub><mi>k</mi><mi>e</mi></msub><mi>&#x003B2;</mi><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msub><mi>&#x003B2;</mi><mi>g</mi></msub><mo>&#x0002F;</mo><mi>&#x003B2;</mi></mrow></msup></mrow></math></span>, 추가 성분 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>a</mi></msub><mo>&#x0003D;</mo><mi>A</mi><mi>&#x003B2;</mi><mo>&#x0002F;</mo><mo stretchy="false">[</mo><mn>1</mn><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x003B2;</mi><mo>&#x0002F;</mo><mn>0.000214</mn><msup><mo stretchy="false">&#x00029;</mo><mn>3</mn></msup><mo stretchy="false">]</mo></mrow></math></span>. 핵 항은 위 로그 근사. w는 추가 성분이 독립 탄성 충격만큼 요동에 기여하는 비율이다. 수치는 실제 물질 측정치가 아니다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th style="text-align: right;">A</th>
+<th style="text-align: right;">kₑ</th>
+<th style="text-align: right;">βg</th>
+<th style="text-align: right;">w</th>
+<th style="text-align: right;">입구 S</th>
+<th style="text-align: right;">I (eV)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.0282</td>
+<td style="text-align: right;">338</td>
+</tr>
+<tr>
+<td style="text-align: right;">2300</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0505</td>
+<td style="text-align: right;">6380</td>
+</tr>
+<tr>
+<td style="text-align: right;">2300</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0505</td>
+<td style="text-align: right;">160</td>
+</tr>
+<tr>
+<td style="text-align: right;">2300</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">0.0009</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.0345</td>
+<td style="text-align: right;">8879</td>
+</tr>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.101</td>
+<td style="text-align: right;">94.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>w=0은 추가 손실을 저반동 여기로 바꾼 극한이다. 마지막 줄은 높은 전자 손실을 넣은 민감도 시험이며 암석에서 관측된 반례가 아니다. 총 저지가 같아도 I가 약 40배 차이 난다. 따라서 총설 그림만으로 특정 중심값이나 양의 수치 하한을 주장할 수 없다. 물리적으로 약하게 묶인 큰 쌍에 반동이 중요할 가능성은 남는다. [추론]</p>
+<p><strong>해리 확률의 별도 검산.</strong> [계산] 등방 백색 가우스 충격과 빠른 궤도 평균에서 운동량에 선형인 에너지 증분의 분산은 비리얼 정리로 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>4</mn><mo>&#x0002F;</mo><mn>3</mn><mo stretchy="false">&#x00029;</mo><mi>E</mi><mi>H</mi><mspace width="0.167em" /><mi>d</mi><mi>u</mi></mrow></math></span>. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi><mo>&#x0003D;</mo><mi>E</mi><mo>&#x0002F;</mo><mi>G</mi></mrow></math></span>로 바꾸면</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>d</mi><mi>X</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>d</mi><mi>I</mi><mo>&#x0002B;</mo><msqrt><mrow><mn>4</mn><mi>X</mi><mo>&#x0002F;</mo><mn>3</mn></mrow></msqrt><mspace width="0.167em" /><mi>d</mi><msub><mi>W</mi><mi>I</mi></msub><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>0에서 흡수시키면 생존 확률은 정규화 하부 불완전 감마함수 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mn>5</mn><mo>&#x0002F;</mo><mn>2</mn><mo>&#x0002C;</mo><mn>3</mn><msub><mi>E</mi><mi>i</mi></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>I</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>다. 이는 후방 방정식 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02202;</mo><mi>I</mi></msub><mi>S</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mo>&#x02202;</mo><mi>X</mi></msub><mi>S</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>X</mi><mo>&#x0002F;</mo><mn>3</mn><mo stretchy="false">&#x00029;</mo><msubsup><mo>&#x02202;</mo><mi>X</mi><mn>2</mn></msubsup><mi>S</mi></mrow></math></span>에 대입해 경계값 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mi>I</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>X</mi><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>과 함께 검산할 수 있다. 17의 3만 개 경로, 128·512단계 모의실험으로 비교했다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>초기 Eᵢ/I</th>
+<th style="text-align: right;">0.2</th>
+<th style="text-align: right;">0.5</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>해석해</td>
+<td style="text-align: right;">0.0120</td>
+<td style="text-align: right;">0.0869</td>
+<td style="text-align: right;">0.3000</td>
+<td style="text-align: right;">0.8909</td>
+</tr>
+<tr>
+<td>512단계</td>
+<td style="text-align: right;">0.0113</td>
+<td style="text-align: right;">0.0884</td>
+<td style="text-align: right;">0.3001</td>
+<td style="text-align: right;">0.8912</td>
+</tr>
+</tbody>
+</table></div>
+<p>표본 표준오차는 최대 약 0.003이다. 해리 경계에서 주기가 길어지고 잡음이 비등방적이거나 지구장이 개입하면 이 확률은 달라진다. 14의 유한 시간 분류에서 최종 I를 기준으로 Eᵢ/I=1일 때 분리 0.697, 수축 0.235, 나머지 0.068이다. 수축률과 생존율은 서로 다른 양이다. [계산·추론]</p>
+<p><strong>한 바퀴 돌기도 전에 가열될 때.</strong> [계산] 위 확률을 적용하기 전에 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>h</mi></msub><mo>&#x0003D;</mo><mi>m</mi><msub><mi>E</mi><mi>i</mi></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>M</mi><mi>V</mi><msub><mi>f</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>와 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>&#x0003D;</mo><mn>2</mn><mi>&#x003C0;</mi><msqrt><mrow><mi>&#x003BC;</mi><msup><mi>a</mi><mn>3</mn></msup><mo>&#x0002F;</mo><mi>K</mi></mrow></msqrt></mrow></math></span>를 비교해야 한다. 20에서 §10.4 표의 A=2300, w=1, β=10⁻³, 밀도 2700 kg/m³로 계산했다. 10¹⁰ GeV, 3 eV이면 가열 시간은 0.605 μs, 공전 주기는 21.56 μs다. 0.181 m 이동하는 <strong>0.0281바퀴</strong> 동안 결합에너지 규모가 주입된다. 같은 질량, 30 eV이면 8.87바퀴다. 순간 저지를 고정한 진단이며, 상대속도와 위치를 평균하기에 충분한 시간인지 판단하는 기준이다.</p>
+<p>[계산] 짧은 극한에서는 원궤도 위치를 고정한다. 초기 상대속력을 1로 정규화하면 탈출 속력은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mn>2</mn></msqrt></mrow></math></span>. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><mi>t</mi><mo>&#x0002F;</mo><msub><mi>t</mi><mi>h</mi></msub></mrow></math></span>에서 등방 속도 확산계수는 1/6이다. 속력 r에서 생존함수 S에 r을 곱하면 구간 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><msqrt><mn>2</mn></msqrt><mo stretchy="false">]</mo></mrow></math></span>의 양 끝이 0인 열방정식이 된다. 사인 급수로</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>s</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><msqrt><mn>2</mn></msqrt></mrow><mrow><mi>&#x003C0;</mi></mrow></mfrac><munderover><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mo>&#x0221E;</mo></munderover><mfrac><mrow><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mn>1</mn><msup><mo stretchy="false">&#x00029;</mo><mrow><mi>j</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msup></mrow><mi>j</mi></mfrac><mi>sin</mi><mo stretchy="false">&#x00028;</mo><mi>j</mi><mi>&#x003C0;</mi><mo>&#x0002F;</mo><msqrt><mn>2</mn></msqrt><mo stretchy="false">&#x00029;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><msup><mi>j</mi><mn>2</mn></msup><msup><mi>&#x003C0;</mi><mn>2</mn></msup><mi>s</mi><mo>&#x0002F;</mo><mn>12</mn></mrow></msup><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>300·600칸 차분해와 절대 차이는 시험점에서 0.00003 미만이다. s=1/3에서 0.6974로 궤도 평균식의 0.8909와 다르다. s=1에서 0.3310이고 궤도 평균식은 0.3000이다. 두 극한의 차이는 평균 방식의 적용 범위를 보여 준다.</p>
+<p>[계산·추론] 충격이 진행 방향에 수직인 평면에만 놓이는 극한도 계산했다. 초기 상대속도의 진행방향 성분을 h라 두면 고정 위치에서 반경 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mn>2</mn><mo>&#x02212;</mo><msup><mi>h</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></span>인 원판의 확산(계수 1/4), 시작 반경은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>h</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></span>이다. 베셀함수 전개와 실제 위치를 갱신하는 3차원 쿨롱 궤적 24,000개를 비교했다. 위 3 eV 예에서 s=1까지 결합에너지 0을 한 번도 지나지 않은 비율이다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>충격과 초기 상대속도</th>
+<th style="text-align: right;">위치 고정 해</th>
+<th style="text-align: right;">궤적 128단계</th>
+<th style="text-align: right;">궤적 512단계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>등방 충격</td>
+<td style="text-align: right;">0.3310</td>
+<td style="text-align: right;">0.3317</td>
+<td style="text-align: right;">0.3295</td>
+</tr>
+<tr>
+<td>횡충격, 초기 상대속도 평행</td>
+<td style="text-align: right;">0.3768</td>
+<td style="text-align: right;">0.3810</td>
+<td style="text-align: right;">0.3723</td>
+</tr>
+<tr>
+<td>횡충격, 초기 상대속도 수직</td>
+<td style="text-align: right;">0.3187</td>
+<td style="text-align: right;">0.3194</td>
+<td style="text-align: right;">0.3153</td>
+</tr>
+</tbody>
+</table></div>
+<p>표본 표준오차 약 0.003, 시간 간격 사이의 경계 통과는 접평면 브라운 다리 근사로 보정했다. 예컨대 등방 512단계 무보정은 0.3457이다. 초기 가열 시간은 감속 시간의 0.025%에 불과하여 이 시험에서 마찰과 감속을 생략했다. 외부장도 0으로 두었다. <strong>첫 에너지 경계 통과와 영구 분리는 다르다.</strong> 재포획과 이후 산란은 이 계산에서 판정하지 않는다.</p>
+<h3>10.5 포획과 수축 말기 [계산·문헌·미확인]</h3>
+<p>β=10⁻³에서 28 u 표적의 충돌계 에너지는 13.0 keV다. 핵 결합 모형에는 양성자 15.1 keV, 알루미늄 560 keV~2.6 MeV 등의 값이 있다(Gamberg 외 Table I). 결합에너지가 커도 에너지와 각운동량을 빼낼 채널이 있어야 포획한다. 물질 전체를 28 u, 2700 kg/m³, 경로 260 m, 반응 가능한 표적 비율을 1%로 두면 광학두께 1의 평균 단면적은 약 6.62×10⁻²⁶ cm²다. 실제 동위원소 조성, 속도 의존성과 단면적이 없어 포획을 무시하거나 확정할 수 없다. 전기 전하를 띤 핵이 붙으면 이후 전자 저지도 바뀐다.</p>
+<p>[추론] 13은 수축한 쌍의 반자성 퍼텐셜과 강체구 단면적, 격자 진동 및 유전 손실의 예시다. Å 이하의 불균일장에 균일장 감수율을 적용하는 오차, 스핀 전이, 움직이는 동안의 수축, 격자 응답의 주파수 차단이 제어되지 않는다. 궤도 붕괴가 전 에너지의 즉시 가시적 방출을 뜻하지도 않는다. 정지 깊이·소멸 시간·중성미자 망원경 사건수를 산출할 근거가 부족하다.</p>
+<h3>10.6 정지 위치와 지질학적 잔류 [계산]</h3>
+<p>갈라진 순간의 속도를 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mi>s</mi></msub></mrow></math></span>, 관측 종료 속도를 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mi>f</mi></msub></mrow></math></span>로 둔다. 장이 진행과 나란하고 균일할 때 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>&#x000B1;</mi></msub><mo>&#x0003D;</mo><mi>m</mi><msubsup><mo>&#x0222B;</mo><mrow><msub><mi>V</mi><mi>f</mi></msub></mrow><mrow><msub><mi>V</mi><mi>s</mi></msub></mrow></msubsup><mi>V</mi><mspace width="0.167em" /><mi>d</mi><mi>V</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>f</mi><mo>&#x02213;</mo><mi>g</mi><mi>B</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>. 차이는 일차에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>m</mi><mi>g</mi><mi>B</mi><mo>&#x0222B;</mo><mi>V</mi><mspace width="0.167em" /><mi>d</mi><mi>V</mi><mo>&#x0002F;</mo><msup><mi>f</mi><mn>2</mn></msup></mrow></math></span>. 17에서 정확한 분모와 비교했다. 각 극 10¹⁰ GeV, 50 μT, 2700 kg/m³, β 종료 10⁻⁶에서 §10.4 둘째 행을 쓰면 다음과 같다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>분리 시 β</th>
+<th style="text-align: right;">외부장 없이 한 극이 더 가는 거리</th>
+<th style="text-align: right;">종방향 거리 차</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10⁻³</td>
+<td style="text-align: right;">261 m</td>
+<td style="text-align: right;">3.15 cm</td>
+</tr>
+<tr>
+<td>3×10⁻⁴</td>
+<td style="text-align: right;">7.92 m</td>
+<td style="text-align: right;">0.447 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>[계산·추론] 시작부터 분리하고 추가 성분을 모두 빼면 1229 m와 1.65 m다. 저속에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo>&#x02264;</mo><mi>g</mi><mi>B</mi></mrow></math></span>면 한쪽은 더 느려지지 않을 수 있다. 15의 횡방향 선형 저지 해에서도 포획이 없으면 계속 표류한다. 이 수치는 속도 절단까지의 차이다. 분리 직후 운동, 임의 장 방향, 산란의 종횡 분산, 결합과 재회까지 포함한 최종 간격 분포는 모른다.</p>
+<p>[계산] 단일 자리에서 이탈률 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BD;</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>U</mi><mo>&#x0002F;</mo><mi>k</mi><mi>T</mi></mrow></msup></mrow></math></span>, 시도율 10¹³/s이면 10억 년간 기대 1회 장벽은 300 K에서 1.76 eV, 600 K에서 3.51 eV다. 한 번의 이동과 시료 이탈을 구분한다. 격자 간격 l=0.3 nm, 6방향 중 장 방향 이동률만 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>e</mi><mrow><mi>&#x000B1;</mi><mi>g</mi><mi>B</mi><mi>l</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>k</mi><mi>T</mi><mo stretchy="false">&#x00029;</mo></mrow></msup></mrow></math></span>배로 바꾸면 평균 이동은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>l</mi><msub><mi>&#x003BD;</mi><mn>0</mn></msub><mi>t</mi><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>U</mi><mo>&#x0002F;</mo><mi>k</mi><mi>T</mi></mrow></msup><mi>sinh</mi><mo stretchy="false">&#x00028;</mo><mi>g</mi><mi>B</mi><mi>l</mi><mo>&#x0002F;</mo><mn>2</mn><mi>k</mi><mi>T</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>3</mn></mrow></math></span>. 300 K, 10억 년, 일정한 50 μT에서 U=1.0과 1.2 eV일 때 각각 2.99 m와 1.30 mm다. 장이 없을 때 제곱평균제곱근 거리는 0.671 mm와 14.0 μm다. 실제 장 반전, 가열, 광물 재결정, 유체와 결함 경로가 이 예를 바꾼다. 핵에 결합한 복합체의 이동 장벽은 핵 결합에너지가 아니다.</p>
+<p>[계산] 일정 사거리 R의 등방 하향 입사에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi><mo>&#x0003D;</mo><mi>R</mi><mi>cos</mi><mi>&#x003B8;</mi></mrow></math></span>의 밀도는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>z</mi><mo>&#x0002F;</mo><msup><mi>R</mi><mn>2</mn></msup></mrow></math></span>. 삭박 속도 w, 노출 시간 T, 두 극이 모두 표본에 남을 확률 L(z)일 때 평탄한 지표로 올라오는 단위 질량당 쌍 수는 일관된 단위로</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>n</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mi>&#x003C0;</mi><msub><mi>F</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi></mrow></msub></mrow><mrow><mi>&#x003C1;</mi><mi>w</mi></mrow></mfrac><msubsup><mo>&#x0222B;</mo><mn>0</mn><mrow><mo>min</mo><mo stretchy="false">&#x00028;</mo><mi>R</mi><mo>&#x0002C;</mo><mi>w</mi><mi>T</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mfrac><mrow><mn>2</mn><mi>z</mi></mrow><mrow><msup><mi>R</mi><mn>2</mn></msup></mrow></mfrac><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>d</mi><mi>z</mi><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>R=260 m, w=10 m/백만 년, T=1억 년, 가상 쌍 F=8×10⁻¹⁶이면 완전 보존에서 0.0294쌍/kg. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mo>&#x0003D;</mo><mi>exp</mi><mo stretchy="false">[</mo><mo>&#x02212;</mo><mi>z</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>w</mi><msub><mi>&#x003C4;</mi><mi>L</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></span>에서 손실 시간 1백만 년이면 8.69×10⁻⁵쌍/kg이다. 적분과 닫힌 식이 일치한다. 표본의 원래 깊이와 입사 이력이 다르거나 한 극만 빠져나가면 별도 계수가 필요하다. 어느 쪽도 관측 상한이 아니다.</p>
+<h2 id="sec-11">11. 유도 신호 사전과 역문제</h2>
+<h3>11.1 루프가 기록하는 것 <span class="tag calc">계산</span></h3>
+<p>실제 자기 전하가 있으면 초전도 루프의 자속 법칙은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><mi>d</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo stretchy="false">&#x00028;</mo><mi>L</mi><mi>I</mi><mo>&#x0002B;</mo><msub><mi>&#x003A6;</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><msub><mi>I</mi><mi>m</mi></msub></mrow></math></span>이다. 루프 법선을 극의 진행 방향으로 잡으면 점전하 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi></mrow></math></span>에 대해 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mi>I</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x02212;</mo><mfrac><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow><mrow><mn>4</mn><mi>&#x003C0;</mi></mrow></mfrac><mi>W</mi><mo stretchy="false">&#x00028;</mo><mi mathvariant="bold">r</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>이고, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math></span>는 루프가 이루는 입체각을 루프 면을 가로질러 연속이 되게 한 함수다(완전 통과 시 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><mi>&#x003C0;</mi></mrow></math></span> 증가). 아래 표는 크기만 적는다. 부호는 전하의 부호와 통과 방향의 곱으로 정해진다. <code>code/06_induction_signals.py</code>.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>대상</th>
+<th>신호</th>
+<th>크기</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>극이 루프를 관통</td>
+<td>영구 계단</td>
+<td>정확히 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow></math></span> (경로·속도 무관). 축 위: <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mfrac><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mfrac><mrow><mi>z</mi></mrow><mrow><msqrt><mrow><msup><mi>z</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msup><mi>R</mi><mn>2</mn></msup></mrow></msqrt></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></span></td>
+</tr>
+<tr>
+<td>극이 루프 바깥을 지남</td>
+<td>과도 신호, 순계단 0</td>
+<td>—</td>
+</tr>
+<tr>
+<td>중성쌍(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo>&#x0226A;</mo><mi>R</mi></mrow></math></span>), 축 정렬</td>
+<td>과도 신호, 순계단 0</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mi>I</mi><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>p</mi><msup><mi>R</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo stretchy="false">&#x00028;</mo><msup><mi>R</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msup><mi>z</mi><mn>2</mn></msup><msup><mo stretchy="false">&#x00029;</mo><mrow><mn>3</mn><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow></mfrac></mrow></math></span>, 피크 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BD;</mi><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo>&#x0002F;</mo><mi>R</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><msub><mi>&#x003A6;</mi><mn>0</mn></msub></mrow></math></span></td>
+</tr>
+<tr>
+<td>같은 법선의 두 루프 사이에서 해리되어 각각 바깥쪽으로 관통한 쌍</td>
+<td><strong>두 루프에 같은 부호, 같은 크기 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow></math></span>의 계단</strong></td>
+<td>이동 방향이 반대이므로 추론되는 전하는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0002B;</mo><mi>g</mi></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>g</mi></mrow></math></span></td>
+</tr>
+<tr>
+<td>보통 자석(쌍극자)을 통과</td>
+<td>순계단 0</td>
+<td>이상적 선형 검출기</td>
+</tr>
+</tbody>
+</table></div>
+<p>마지막 두 줄이 판별의 핵심이다. 시료를 <strong>같은 방향으로</strong> 통과시키는 오프라인 스캔에서는 두 조각이 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0002B;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow></math></span>를 준다.</p>
+<h3>11.2 역문제: 관측량에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>g</mi><mo>&#x0002C;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>&#x003BC;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>로 <span class="tag calc">계산</span></h3>
+<p>전자 발견에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>e</mi><mo>&#x0002F;</mo><mi>m</mi></mrow></math></span>을 편향으로 구했듯, 자유 궤도 쌍 하나에 대해 다음 관측량이 미지수를 과잉결정한다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>관측량</th>
+<th>식</th>
+<th>결정하는 조합</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>원궤도에서 투영을 보정한 회전 쌍극자의 진폭(궤도 주파수의 교류 신호)</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>&#x0003D;</mo><mi>g</mi><mspace width="0.167em" /><mi>a</mi></mrow></math></span></td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi><mspace width="0.167em" /><mi>a</mi></mrow></math></span></td>
+</tr>
+<tr>
+<td>정적 쌍극자(장 방향 성분)</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>z</mi></msub><mo>&#x0003D;</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mspace width="0.167em" /><mi>g</mi><mspace width="0.167em" /><mi>a</mi><mspace width="0.167em" /><mo stretchy="false">&#x00028;</mo><msub><mi>J</mi><mi>&#x003BE;</mi></msub><mo>&#x02212;</mo><msub><mi>J</mi><mi>&#x003B7;</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span></td>
+<td>궤도 상태에 의존. 외부장 없는 원궤도에서 1차 평균은 0</td>
+</tr>
+<tr>
+<td>해리 임계장</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mi>c</mi></msub><mo>&#x0003D;</mo><mi>&#x003BA;</mi><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi><mo>&#x0002F;</mo><mn>4</mn><mi>&#x003C0;</mi><msup><mi>a</mi><mn>2</mn></msup></mrow></math></span></td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi><mo>&#x0002F;</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></math></span> (<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BA;</mi></mrow></math></span>는 상태에 의존)</td>
+</tr>
+<tr>
+<td>Stark 세차 주파수</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>S</mi></msub><mo>&#x0002F;</mo><mi>B</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>3</mn></mrow><mrow><mn>2</mn><msqrt><mi>&#x003C0;</mi></msqrt></mrow></mfrac><msqrt><mrow><mi>a</mi><mo>&#x0002F;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>&#x003BC;</mi></mrow></msqrt></mrow></math></span></td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0002F;</mo><mi>&#x003BC;</mi></mrow></math></span> (<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi></mrow></math></span> 무관)</td>
+</tr>
+<tr>
+<td>궤도 주파수</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>&#x003C0;</mi></mrow></mfrac><msqrt><mrow><mi>K</mi><mo>&#x0002F;</mo><mi>&#x003BC;</mi><msup><mi>a</mi><mn>3</mn></msup></mrow></msqrt></mrow></math></span></td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>g</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mi>&#x003BC;</mi><msup><mi>a</mi><mn>3</mn></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>해리 후 자속 계단</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>&#x003A6;</mi><mo>&#x0003D;</mo><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow></math></span></td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi></mrow></math></span></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi></mrow></msub></mrow></math></span>와 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mi>c</mi></msub></mrow></math></span>에서 질량이 들어가지 않는 관계가 나온다:</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>B</mi><mi>c</mi></msub><mspace width="0.167em" /><msubsup><mi>p</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi></mrow><mn>2</mn></msubsup><mo>&#x0003D;</mo><mi>&#x003BA;</mi><mspace width="0.167em" /><mfrac><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><msup><mi>g</mi><mn>3</mn></msup></mrow><mrow><mn>4</mn><mi>&#x003C0;</mi></mrow></mfrac><mspace width="2em" /><mo stretchy="false">&#x00028;</mo><mi>g</mi><mo>&#x0003D;</mo><msub><mi>g</mi><mi>D</mi></msub><mi>:</mi><mtext>&#x000A0;</mtext><mi>&#x003BA;</mi><mo>&#x000D7;</mo><mn>3.5646</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>33</mn></mrow></msup><mtext>&#x000A0;</mtext><mrow><mi mathvariant="normal">T</mi><mspace width="0.167em" /><msup><mi mathvariant="normal">A</mi><mn>2</mn></msup><msup><mi mathvariant="normal">m</mi><mn>4</mn></msup></mrow><mo>&#x0003D;</mo><mi>&#x003BA;</mi><mo>&#x000D7;</mo><mn>4.14</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mn>13</mn></mrow></msup><mtext>&#x000A0;</mtext><mi>&#x00054;</mi><mspace width="0.167em" /><msubsup><mi>&#x003BC;</mi><mi>B</mi><mn>2</mn></msubsup><mo stretchy="false">&#x00029;</mo><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>원궤도에서는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BA;</mi><mo>&#x0003D;</mo><mn>0.1674</mn><mi>&#x0007E;</mi><mn>0.2081</mn></mrow></math></span>이다. 타원궤도에서는 주파수별 진폭을 따로 구해야 하므로 전체 상태 범위를 원궤도 진폭식에 바로 넣을 수 없다. 예시(<code>data/06_inverse_problem_examples.csv</code>): <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mn>9</mn></msup></mrow></math></span> GeV, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>100</mn></mrow></math></span> nm이면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>&#x0003D;</mo><mn>3.5</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mn>7</mn></msup><msub><mi>&#x003BC;</mi><mi>B</mi></msub></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mi>c</mi></msub><mo>&#x0003D;</mo><mn>5.9</mn></mrow></math></span> mT(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BA;</mi><mo>&#x0003D;</mo><mn>0.18</mn></mrow></math></span>), <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>S</mi></msub><mo>&#x0003D;</mo><mn>12.6</mn></mrow></math></span> kHz(50 μT), <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">b</mi></mrow></msub><mo>&#x0003D;</mo><mn>5.6</mn></mrow></math></span> MHz.</p>
+<p>이 식들은 진공의 자유 궤도에 적용한다. 정적 고정에는 §10.1을 쓴다.</p>
+<h3>11.3 단일 극의 전하와 질량을 재는 법 (인계서 §5.2의 구체화) <span class="tag calc">계산</span></h3>
+<p>다음 식은 비상대론적 진공 비행과 이상적 검출을 가정한다.</p>
+<ol>
+<li><strong>전하.</strong> 루프의 계단 크기가 곧 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><mi>g</mi></mrow></math></span>다. 질량·속도·경로와 무관하다.</li>
+<li><strong>속도.</strong> 축 위에 간격 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02113;</mi></mrow></math></span>로 놓인 두 루프의 계단 시각 차이로 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi><mo>&#x0003D;</mo><mi>&#x02113;</mi><mo>&#x0002F;</mo><mi>&#x00394;</mi><mi>t</mi></mrow></math></span>.</li>
+<li><strong>질량.</strong> 자기장 적분 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D505;</mi><mo>&#x02261;</mo><mo>&#x0222B;</mo><mi mathvariant="bold">B</mi><mo>&#x000B7;</mo><mi>d</mi><mi mathvariant="bold">l</mi></mrow></math></span>인 구간을 지나기 전후의 속도 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>v</mi><mn>2</mn></msub></mrow></math></span>에서</li>
+</ol>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><mo stretchy="false">&#x00028;</mo><msubsup><mi>v</mi><mn>2</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><msubsup><mi>v</mi><mn>1</mn><mn>2</mn></msubsup><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>g</mi><mspace width="0.167em" /><mi>&#x1D505;</mi><mspace width="1em" /><mo>&#x021D2;</mo><mspace width="1em" /><mi>m</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><mi>g</mi><mi>&#x1D505;</mi></mrow><mrow><msubsup><mi>v</mi><mn>2</mn><mn>2</mn></msubsup><mo>&#x02212;</mo><msubsup><mi>v</mi><mn>1</mn><mn>2</mn></msubsup></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mfrac><mrow><mi>&#x00394;</mi><mi>v</mi></mrow><mrow><mi>v</mi></mrow></mfrac><mo>&#x02243;</mo><mfrac><mrow><mi>g</mi><mi>&#x1D505;</mi></mrow><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><mn>20.5</mn><mtext>&#x000A0;</mtext><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">V</mi></mrow><mo>&#x000D7;</mo><mi>&#x003BD;</mi><mspace width="0.167em" /><mi>&#x1D505;</mi><mo stretchy="false">[</mo><mrow><mi mathvariant="normal">T</mi><mspace width="0.167em" /><mi mathvariant="normal">m</mi></mrow><mo stretchy="false">]</mo></mrow><mrow><mi>m</mi><msup><mi>&#x003B2;</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+
+<pre><code>정지 상태에서 손실 없이 출발했다면 &lt;span class="math"&gt;<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><mn>2</mn><mi>g</mi><mi>&#x1D505;</mi><mo>&#x0002F;</mo><msup><mi>v</mi><mn>2</mn></msup></mrow></math>&lt;/span&gt;로 더 간단하다.
+</code></pre>
+<ol start="4">
+<li><strong>검산.</strong> 물질 통과 시 에너지 손실, 지자기장 속 궤적(1.0 MeV/m), 방향 반전 시 부호가 같은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>g</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>으로 설명되어야 한다.</li>
+</ol>
+<p>속도 변화를 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math></span>까지 잴 수 있고 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D505;</mi><mo>&#x0003D;</mo><mn>5</mn></mrow></math></span> T·m(15 T, 0.33 m)이면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><msup><mi>&#x003B2;</mi><mn>2</mn></msup><mo>&#x0003C;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></span> GeV, 즉 은하 속도(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi><mo>&#x0003D;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>3</mn></mrow></msup></mrow></math></span>)의 극은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x02272;</mo><msup><mn>10</mn><mrow><mn>11</mn></mrow></msup></mrow></math></span> GeV까지 질량에 대한 운동학적 감도가 있다. 더 무거운 극에는 이 정밀도가 부족할 수 있다.</p>
+<hr />
+<h2 id="sec-12">12. 탐색 경로 비교와 두 가지 정량 검토</h2>
+<h3>12.1 후보 선별 [계산·문헌·추론]</h3>
+<p>18의 비교용 입사 세기는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mo>&#x0002A;</mo></msub><mo>&#x0003D;</mo><mn>8</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>16</mn></mrow></msup></mrow></math></span>이다. 쌍이나 다른 속도대에도 <strong>가상 입력</strong>으로만 쓴다. 각 행은 효율을 곱하기 전의 유입 또는 지정한 가정의 신호다. 배경 자료가 없는 경우 목표 허용치나 대리 자료를 표시했다. 서로 다른 모형에 대한 한계를 합산하지 않는다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>환경·입자</th>
+<th>신호 및 수량</th>
+<th>배경과 기존 제약</th>
+<th>판정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NOvA 지상 느린 자유 극, β=10⁻³</td>
+<td>명목 12 MeV/cm, 10 m에 33 μs. 기존 유효 노출에서 F*로 2.79건</td>
+<td>우주선 약 150 kHz, 최종 0건. 같은 속도 한계 6.6×10⁻¹⁶</td>
+<td>감속 궤적 검토</td>
+</tr>
+<tr>
+<td>태양 중심 촉매 극</td>
+<td>F=10⁻²⁴, 완전 포획이면 중성미자 약 32 cm⁻²s⁻¹</td>
+<td>2853일 317개 선택, 무신호 적합 가능. 특정 모형 약 6×10⁻²⁴</td>
+<td>소실 민감도 검토</td>
+</tr>
+<tr>
+<td>운석과 달 시료, 포획된 자유 극</td>
+<td>1 μH에 4.14 nA. 0.01개/kg라면 112·20 kg에 1.12·0.2개</td>
+<td>운석 포함 혼합 시료 한계 §4.1. 0건 이상적 개별 감도 0.021·0.115개/kg. 자화 이상치 10⁻²/시료 규모는 암석 대리값</td>
+<td>실제 달 시료량·보존 이력 별도 필요</td>
+</tr>
+<tr>
+<td>고대 운모, 약 10¹⁷ GeV</td>
+<td>식각 궤적, 100 cm²·10억 년에 F=10⁻¹⁸이면 약 10회 통과</td>
+<td>중이온·손상 등 가짜 궤적 0.1건 미만에 10⁻³/cm² 미만 필요. 총설 한계 10⁻¹⁶~10⁻¹⁸</td>
+<td>열 소거·광물별 반응 미상</td>
+</tr>
+<tr>
+<td>극지 얼음, 대기 생성 가능 0.1~100 TeV</td>
+<td>계단 2Φ₀. Fig.7 제안 감도에서 역산한 F=10⁻²²의 명목 신호 0.60건</td>
+<td>제안 95% 5×10⁻²². 13.2 m³를 지름 98 mm, 길이 2 m로 환산하면 약 875개. 암석 이상치율 차용 시 약 6건 재검</td>
+<td>집속·포획·오염 자료 부족</td>
+</tr>
+<tr>
+<td>1 cm 근접 양자 자력계</td>
+<td>3.29 pT, 33 ns. 기하 면적 π cm²에서 F*로 연 2.49×10⁻⁷건</td>
+<td>가정 1 fT/√Hz, 30 MHz 대역에서 5.48 pT. 채널당 0.1 Hz, ±1 μs이면 우연 연 0.63회. 비교 기준 NOvA</td>
+<td>면적과 대역폭 부족</td>
+</tr>
+<tr>
+<td>쌍 비행 중 해리, 8 cm²</td>
+<td>두 계단. 가상 쌍 F*로 연 6.35×10⁻⁷회 입사</td>
+<td>같은 우연율이면 배경이 입사보다 약 10⁶배. 쌍에 직접 적용할 상한 미확인</td>
+<td>건설 근거 부족</td>
+</tr>
+<tr>
+<td>암석 분할, 100 kg</td>
+<td>서로 반대인 2Φ₀ 계단. 0.01쌍/kg이면 완전 검출 시 평균 1쌍</td>
+<td>678개 첫 측정 이상치 5개. 완전 분리·검출, 0건이면 0.023쌍/kg. 기존 극지 암석 순전하 감도 약 0.098개/kg</td>
+<td>쌍의 분리·보존 분포 미상</td>
+</tr>
+</tbody>
+</table></div>
+<p>[문헌·추론] 달 20 kg은 Jeon–Longo가 언급한 달 암석 등 과거 시료의 <strong>비교용 질량</strong>이다. 암석 이상치율 5/678은 Bendtz 외의 0.25 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>D</mi></msub></mrow></math></span> 초과 비율이며 반복 측정 뒤 0건이다. 얼음의 실제 배경으로 이식할 근거는 없다. 얼음 예시에서 기대 오인 0.1건 미만에는 최종 시료당 약 1.14×10⁻⁴ 미만이 필요하다. 대기 우주선 생성은 질량·충돌 생성 단면적과 속도에 달려 있고 이 수는 생성률 예측이 아니다. 강한 결합 때문에 단순 섭동 단면적으로 보충하지 않았다.</p>
+<h3>12.2 NOvA의 느린 궤적과 질량 문턱 [문헌·계산]</h3>
+<p>[문헌] arXiv 2608.03888 §II~VI와 Table I은 10⁹ GeV 초과 열에서 β=10⁻³의 90% 한계로 6.6×10⁻¹⁶을 준다. 8×10⁻¹⁶은 속도 구간의 요약이다. 각 투영에 20개 히트와 10개 면, 길이 10 m 이상, β&lt;0.01, 위치·시간 상관계수 제곱의 최솟값 0.95 이상, 최대 시간 공백 비율 0.2 이하가 필요하다. 관통하는 한 극을 모의했다. §II의 명목값 90% 적용과 앞선 arXiv 2009.04867의 12β GeV/cm를 구별한다.</p>
+<p>[계산] 입구에서 출구까지 속도가 얼마나 줄어도 직선성 조건을 통과할까? 균일 매질에서 질량 저지 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi><mo>&#x0003D;</mo><mi>k</mi><mi>&#x003B2;</mi></mrow></math></span>이면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>&#x003B2;</mi><mspace width="0.167em" /><mi>d</mi><mi>&#x003B2;</mi><mo>&#x0002F;</mo><mi>d</mi><mi>X</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>k</mi><mi>&#x003B2;</mi></mrow></math></span>다. X는 질량 기둥(g/cm²), m은 GeV, k는 GeV cm²/g. 정규화 거리 x와 입구 대비 속도 손실 비율 d로 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B2;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>&#x003B2;</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>d</mi><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0221D;</mo><mo>&#x02212;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>d</mi><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>. 균일한 위치 표본에서</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mn>12</mn><mspace width="0.167em" /><mfrac><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x027E8;</mi><mi>x</mi><mi>t</mi><mi>&#x027E9;</mi><mo>&#x02212;</mo><mi>&#x027E8;</mi><mi>t</mi><mi>&#x027E9;</mi><mo>&#x0002F;</mo><mn>2</mn><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow><mrow><mi>&#x027E8;</mi><msup><mi>t</mi><mn>2</mn></msup><mi>&#x027E9;</mi><mo>&#x02212;</mo><mi>&#x027E8;</mi><mi>t</mi><msup><mi>&#x027E9;</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>적분과 등간격 1만 점 회귀가 모두 d=0.84291에서 0.95를 준다. 속도가 절반으로 줄어도 0.992, 80% 줄면 0.961이다. <strong>이상적인 시간 직선성 조건만 보면 상당한 감속도 통과한다.</strong> 약해지는 광량, 불균일 표본과 공백은 따로 제한한다.</p>
+<p>[계산·추론] 수직 대기와 차폐 합 1330 g/cm², k=27, 이후 10 m에 1000 g/cm², k=12를 가정한다. 입사 β=10⁻³이면 검출기 입구 도달 3.59×10⁷ GeV, 10 m 통과 4.79×10⁷, 직선성까지 약 5.01×10⁷, 끝에서 β≥0.0006을 예시로 요구하면 1.20×10⁸ GeV다. 마지막 조건은 연구용 기준이다. 저지 계수를 공통으로 두 배로 바꾸면 질량도 두 배다. §10과 같은 비선형 저지, 긴 경사 경로, 지자기 가속에서는 달라진다. 검출기의 실제 밀도와 방향별 칸 교차, 점등 문턱을 넣은 모의실험이 먼저다. 해당 질량까지 기존 결과를 연장할 수는 없다.</p>
+<p>[계산] 0건 포아송 한계에서 역산한 단일 극 등가 노출은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mn>0.1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msub><mi>F</mi><mrow><mn>90</mn></mrow></msub><mo>&#x0003D;</mo><mn>3.49</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mn>15</mn></mrow></msup></mrow></math></span> cm² s sr. 같은 속도·입사 분포·선택의 사건당 유효 노출 비가 r이면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mrow><mn>90</mn><mo>&#x0002C;</mo><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>F</mi><mrow><mn>90</mn></mrow></msub><mo>&#x0002F;</mo><mi>r</mi></mrow></math></span>. 가상 쌍 F*의 선택 사건수는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2.79</mn><mi>r</mi></mrow></math></span>. r=0.1이면 0.279건과 6.6×10⁻¹⁵, r=0이면 유한 한계가 없다. 이 논리는 수용도를 직접 적분한 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0222B;</mo><mi>F</mi><msub><mi>A</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">f</mi></mrow></msub><mspace width="0.167em" /><mi>d</mi><mi>t</mi><mspace width="0.167em" /><mi>d</mi><mi>&#x003A9;</mi></mrow></math></span>와 무신호 확률 양쪽에서 같다. NOvA가 두 궤적을 하나로 합치는지, 둘 다 걸러내는지는 미확인이다. 단일 고리 순 계단 검색에서는 같은 방향으로 함께 통과하면 정확히 상쇄되는 별도 반례가 있다.</p>
+<h3>12.3 태양의 촉매 신호와 누적 손실 [문헌·계산]</h3>
+<p>Super-Kamiokande의 arXiv 1203.0940 식 (6)~(9)는 태양 중심에서 양성자 붕괴를 촉진하는 극을 다룬다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><msub><mi>&#x003C3;</mi><mn>0</mn></msub><mo>&#x0002F;</mo><msubsup><mi>&#x003B2;</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">l</mi></mrow><mn>2</mn></msubsup></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mn>0</mn></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span> mb, 양의 파이온 분기 0.5, 흡수 0.2, 중심 양성자 질량밀도 50 g/cm³, 상대속도 0.0017c를 가정한다. 무신호 적합 p=0.393이며 중성미자 세기 한계는 166.6 cm⁻²s⁻¹이다. 이 모형은 모든 디랙 극에 요구되지 않는다.</p>
+<p>[계산] 식 (6)의 한 극당 붕괴율 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>p</mi></msub></mrow></math></span>는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>50</mn><mo stretchy="false">&#x00028;</mo><mn>6</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mn>23</mn></mrow></msup><mo stretchy="false">&#x00029;</mo><mi>c</mi><msub><mi>&#x003C3;</mi><mn>0</mn></msub><mo>&#x0002F;</mo><mn>0.0017</mn><mo>&#x0003D;</mo><mn>5.29</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mn>11</mn></mrow></msup></mrow></math></span>/s(c는 cm/s). 원문 p.11의 중간값 1.7×10⁶/s와 불일치한다. 지구까지 거리 D=1.5×10¹³ cm, 붕괴당 중성미자 수 3×0.5×0.8=1.2를 적용해 중성미자 한계에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>4</mn><mi>&#x003C0;</mi><msup><mi>D</mi><mn>2</mn></msup><msub><mi>I</mi><mrow><mn>90</mn></mrow></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1.2</mn><msub><mi>f</mi><mi>p</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>로 구한 극 수는 7.42×10¹⁷로 식 (7)의 7.1×10¹⁷과 약 5% 안에서 맞는다. 인쇄값만으로 원인을 단정할 수 없다. 논문의 발표 한계는 그대로 인용한다.</p>
+<p>[계산·문헌] 충돌 포획률은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi><mo>&#x0003D;</mo><mn>4</mn><msup><mi>&#x003C0;</mi><mn>2</mn></msup><msubsup><mi>R</mi><mo>&#x02299;</mo><mn>2</mn></msubsup><mi>F</mi><mo stretchy="false">[</mo><mn>1</mn><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B2;</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">c</mi></mrow></msub><mo>&#x0002F;</mo><mi>&#x003B2;</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo stretchy="false">]</mo><mi>&#x003F5;</mi></mrow></math></span>. 태양 반경 7×10¹⁰ cm, 나이 46억 년, 탈출속도 0.002c다. β=10⁻³ 경계에서 집속인자 전체 5를 쓰면 완전 포획·무손실에서 F≈5.06×10⁻²⁴. 느린 극 근사로 4만 남기면 6.32×10⁻²⁴로 식 (9)의 계수를 회복한다. 원문의 적용 범위는 β&lt;10⁻³, 대략 m≲10¹⁷ GeV이며 결과는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003F5;</mi><msub><mi>&#x003C3;</mi><mn>0</mn></msub><msub><mi>f</mi><mrow><msup><mi>&#x003C0;</mi><mo>&#x0002B;</mo></msup></mrow></msub></mrow></math></span>에 의존한다.</p>
+<p>[계산·추론] 두 부호가 비슷하게 쌓여 만나는 경우를 시험한다. 총수 N에 대해 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mi>N</mi><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mi>C</mi><mo>&#x02212;</mo><mi>A</mi><msup><mi>N</mi><mn>2</mn></msup></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>이면 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x0003D;</mo><msqrt><mrow><mi>C</mi><mo>&#x0002F;</mo><mi>A</mi></mrow></msqrt><mi>tanh</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><msqrt><mrow><mi>C</mi><mi>A</mi></mrow></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mo>&#x0002A;</mo></msub><mo>&#x0003D;</mo><mn>7.1</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mn>17</mn></mrow></msup></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mi>A</mi><msub><mi>N</mi><mo>&#x0002A;</mo></msub><msub><mi>t</mi><mo>&#x02299;</mo></msub></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0003D;</mo><mi>C</mi><msub><mi>t</mi><mo>&#x02299;</mo></msub><mo>&#x0002F;</mo><msub><mi>N</mi><mo>&#x0002A;</mo></msub></mrow></math></span>로 두면 한계에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>q</mi><mo>&#x0002F;</mo><mi>&#x003BB;</mi></mrow></msqrt><mi>tanh</mi><msqrt><mrow><mi>q</mi><mi>&#x003BB;</mi></mrow></msqrt><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>. 직접 시간 적분으로도 확인했다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>λ</th>
+<th style="text-align: right;">0</th>
+<th style="text-align: right;">1</th>
+<th style="text-align: right;">10</th>
+<th style="text-align: right;">10⁶</th>
+<th style="text-align: right;">10⁹</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>필요한 유입 배수 q</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1.44</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">10⁶</td>
+<td style="text-align: right;">10⁹</td>
+</tr>
+<tr>
+<td>식 (9)의 플럭스 계수×q</td>
+<td style="text-align: right;">6.3×10⁻²⁴</td>
+<td style="text-align: right;">9.07×10⁻²⁴</td>
+<td style="text-align: right;">6.3×10⁻²³</td>
+<td style="text-align: right;">6.3×10⁻¹⁸</td>
+<td style="text-align: right;">6.3×10⁻¹⁵</td>
+</tr>
+</tbody>
+</table></div>
+<p>λ는 측정값이 아니다. 부호별 공간 분리, 분포 부피, 소멸률과 포획 이력이 미지다. 촉매가 없으면 이 채널의 한계도 사라진다. 그림의 오른쪽 점선은 비교용 입사 세기 8×10⁻¹⁶이다. 서로 다른 속도 범위의 실험 제약이 교차한다는 의미는 없다. <code>figures/18_searches.png</code></p><figure><img src="figures/18_searches.png" alt="느린 궤적의 시간 직선성과 태양 내부 소실에 따른 조건부 한계" loading="lazy"><figcaption>느린 궤적의 시간 직선성과 태양 내부 소실에 따른 조건부 한계</figcaption></figure>
+<h3>12.4 발견 기준 [추론]</h3>
+<p>실시간 후보에는 독립 루프의 부호와 비행 시간, 시간 이동 배경, 환경 동시 잡음 기록이 필요하다. 시료에는 빈 홀더, 일반 자석, 의사극 교정, 무작위 순서와 양방향 반복, 다른 장비 확인을 요구한다. 같은 방향 스캔에서 양쪽이 각각 0과 구별되고 합이 오차 내 0이어야 한다. 합의 분산은 두 분산과 공분산 두 배의 합이다. 시험 횟수와 상관된 오검출을 보정하기 전에는 유의도를 선언하지 않는다. 중성미자 초과만으로 순 자기 전하를 확인할 수 없다.</p>
+<h2 id="sec-13">13. 에너지 수지 [계산]</h2>
+<p><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02202;</mo><mi>t</mi></msub><mi>u</mi><mo>&#x0002B;</mo><mo>&#x02207;</mo><mo>&#x000B7;</mo><mi mathvariant="bold">S</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi mathvariant="bold">J</mi><mi>e</mi></msub><mo>&#x000B7;</mo><mi mathvariant="bold">E</mi><mo>&#x02212;</mo><msub><mi mathvariant="bold">J</mi><mi>m</mi></msub><mo>&#x000B7;</mo><mi mathvariant="bold">B</mi></mrow></math></span>. 정적 전류 I를 한 번 감싸는 극이 교환하는 일은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mn>0</mn></msub><msub><mi>g</mi><mi>D</mi></msub><mi>I</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>h</mi><mo>&#x0002F;</mo><mi>e</mi><mo stretchy="false">&#x00029;</mo><mi>I</mi></mrow></math></span>. 1 A에서 1 W를 옮기려면 초당 약 2.42×10¹⁴회 순환해야 한다. 장의 에너지는 공급원에서 왔고 핵자 붕괴가 가능해도 방출 에너지는 물질에서 온다. 검출 신호로 발전 가능성을 추정할 수 없다.</p>
+<h2 id="sec-14">14. 해석과 남은 문제</h2>
+<h3>14.1 선행 연구와의 관계 [문헌·추론]</h3>
+<p>확인한 문헌 안에서 해리와 유도, 복사 생존 척도, 초기 우주 포획, 태양 촉매 한계는 이미 연구됐다. 여기서는 조건을 통일해 비교하고 궤도 이력의 반례, 확산의 경계 통과, 두 탐색의 가정 변화를 계산했다. 각 계산의 최초성은 평가하지 않는다.</p>
+<h3>14.2 결론이 바뀐 경과</h3>
+<p>[추론] 내부 검토의 순서는 다음과 같다. 이 표는 현재의 물리 판정을 대신하지 않는다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>단계</th>
+<th>당시 결론</th>
+<th>다시 살핀 이유</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>초안</td>
+<td>전자 충격으로 해리</td>
+<td>마찰 냉각이 빠졌음</td>
+</tr>
+<tr>
+<td>1차</td>
+<td>Å 크기로 수축해 잔류</td>
+<td>정지 뒤 내부 감쇠가 계속될 수 있음</td>
+</tr>
+<tr>
+<td>2차</td>
+<td>제자리 소멸로 IceCube 제한</td>
+<td>작은 간격의 전자 저지 상쇄</td>
+</tr>
+<tr>
+<td>문헌 대조</td>
+<td>수백 km 이동</td>
+<td>원자와의 탄성 충돌 누락</td>
+</tr>
+<tr>
+<td>3차</td>
+<td>수축한 쌍의 정지·소멸</td>
+<td>큰 궤도에서 핵 반동 누락</td>
+</tr>
+<tr>
+<td>4차</td>
+<td>1.5 keV 기준과 하한 150 eV, 대부분 해리, 0.5 cm~0.3 m 간격, 암석 3~340 kg당 한 쌍까지</td>
+<td>초기·현재 크기 혼동, 탄성 분율·포획·보존·쌍 수용도 미확인</td>
+</tr>
+<tr>
+<td>이번 검산</td>
+<td>반동 기작과 고립 궤도 계산은 조건부 유지, 보편적 문턱·간격·농도 및 직접 한계 전용은 철회</td>
+<td>§§9~12의 반례와 별도 수치 적분. 12번의 소멸 시간 논법은 폐기 상태 유지</td>
+</tr>
+</tbody>
+</table></div>
+<h3>14.3 한계</h3>
+<p>[미확인] 실제 극의 존재, 질량과 전하, 코어와 소멸 생성물, 핵 결합, 실험 효율은 검증되지 않았다. 수치 일치는 가정한 방정식에 대한 검산이다. 17의 에너지 확산과 18의 궤적은 각각 단순화한 물질과 검출기 모형이다.</p>
+<h3>14.4 미해결 문제의 우선순위</h3>
+<ol>
+<li>초기 상관과 광자 방출을 포함한 질량·결합에너지·각운동량별 공급량. 현재 표는 모든 포획을 포함한다.</li>
+<li>절연체에서 속도별 에너지 및 운동량 전달의 결합분포, 두 극의 교차 공분산, 동위원소별 포획 단면적. Derkaoui 본문과 물질별 원자료가 필요하다.</li>
+<li>지질 이력과 결함별 이동 장벽, 태양 중심의 부호별 분포, 실험별 두 궤적 효율. 보존과 수용도 없이 사건수 상한을 만들 수 없다.</li>
+</ol>
+<h2 id="sec-15">15. 전문가 검토에서 판별할 질문</h2>
+<ul>
+<li>고전 포획과 양자 단일 광자 방출을 이어 계산했을 때 충분히 큰 각운동량을 가진 상태가 얼마나 생기는가?</li>
+<li>총 저지를 고정한 채 산란 채널별 운동량 분산을 계산하면 §10 표의 어느 경우에 가까운가?</li>
+<li>느려지거나 갈라진 궤적을 검출기의 원자료에 주입했을 때 선택 효율이 얼마나 남는가?</li>
+</ul>
+<h2 id="sec-16">16. 재현</h2>
+<p>[계산] 프로젝트 루트에서 README의 순서로 15~18, 20을 실행하고 HTML 생성 후 19로 대조한다. 출력은 <code>data/15_blind.json</code>, <code>data/16_supply.json</code>, <code>data/17_transport.json</code>, <code>data/18_searches.json</code>과 18의 그림, <code>data/20_timescales.json</code> 및 <code>data/19_checks.json</code>이다. 02~04는 §§5~8과 §18, 06은 §11의 기존 표에 대응한다. 05와 09는 정해진 초기 궤도의 척도만 사용한다. 10~14의 결론 문구와 도표는 검토 당시 기록이며 12는 폐기했다. 현재 판정은 §14.2와 별도 감사표를 따른다.</p>
+<h2 id="sec-17">17. 근거 문헌</h2>
+<p>[문헌] 원문 위치, URL과 읽은 범위는 <code>refs/M_primary_ko.md</code>에 있다. 궤도와 생성은 Dicus &amp; Teplitz (Nature 303, 408, 1983) 및 Blanco-Pillado &amp; Olum (astro-ph/9904315). 물질은 Bracci 외 IFUP TH-83/26, Gamberg 외 hep-ph/9906526, Patrizii &amp; Spurio 1510.07125(총설), Derkaoui 외 DOI 10.1016/S0927-6505(98)00016-4(초록). 검출은 hep-ex/9508003, 1301.6530, 2009.04867, 2608.03888(사전공개본), 1203.0940, 2409.04552(제안). 본문의 수치 변형과 가정은 각 절에 표시했다.</p>
+<h2 id="sec-18">18. 부록 · 유도와 수치 검증 [계산]</h2>
+<h3>18.1 적분가능성과 단열 불변량 (§5)</h3>
+<p>포물선 좌표 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BE;</mi><mo>&#x0003D;</mo><mi>r</mi><mo>&#x0002B;</mo><mi>z</mi></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B7;</mi><mo>&#x0003D;</mo><mi>r</mi><mo>&#x02212;</mo><mi>z</mi></mrow></math></span>에서 운동이 분리된다:</p>
+<div class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>p</mi><mi>&#x003BE;</mi><mn>2</mn></msubsup><mo>&#x0003D;</mo><mfrac><mi>E</mi><mn>2</mn></mfrac><mo>&#x0002B;</mo><mfrac><mrow><msub><mi>&#x003B2;</mi><mn>1</mn></msub></mrow><mrow><mi>&#x003BE;</mi></mrow></mfrac><mo>&#x02212;</mo><mfrac><mrow><msup><mi>m</mi><mn>2</mn></msup></mrow><mrow><mn>4</mn><msup><mi>&#x003BE;</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x0002B;</mo><mfrac><mrow><mi>b</mi><mi>&#x003BE;</mi></mrow><mrow><mn>4</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><msubsup><mi>p</mi><mi>&#x003B7;</mi><mn>2</mn></msubsup><mo>&#x0003D;</mo><mfrac><mi>E</mi><mn>2</mn></mfrac><mo>&#x0002B;</mo><mfrac><mrow><msub><mi>&#x003B2;</mi><mn>2</mn></msub></mrow><mrow><mi>&#x003B7;</mi></mrow></mfrac><mo>&#x02212;</mo><mfrac><mrow><msup><mi>m</mi><mn>2</mn></msup></mrow><mrow><mn>4</mn><msup><mi>&#x003B7;</mi><mn>2</mn></msup></mrow></mfrac><mo>&#x02212;</mo><mfrac><mrow><mi>b</mi><mi>&#x003B7;</mi></mrow><mrow><mn>4</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x003B2;</mi><mn>1</mn></msub><mo>&#x0002B;</mo><msub><mi>&#x003B2;</mi><mn>2</mn></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002E;</mo></mrow></math></div>
+
+<p>보존량은 에너지 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><msub><mi>L</mi><mi>z</mi></msub></mrow></math></span>, 분리상수 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B2;</mi><mn>1</mn></msub></mrow></math></span> 세 개다. <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B7;</mi></mrow></math></span> 운동은 항상 속박되고, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BE;</mi></mrow></math></span> 운동만 장벽을 넘어 탈출할 수 있다. 작용 변수 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>&#x003BE;</mi></msub><mo>&#x0003D;</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>&#x003C0;</mi></mrow></mfrac><mo>&#x0222E;</mo><msub><mi>p</mi><mi>&#x003BE;</mi></msub><mi>d</mi><mi>&#x003BE;</mi></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>&#x003B7;</mi></msub></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mi>m</mi><mo stretchy="false">&#x0007C;</mo></mrow></math></span>은 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>에서 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>&#x003BE;</mi></msub><mo>&#x0002B;</mo><msub><mi>J</mi><mi>&#x003B7;</mi></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x0007C;</mo><mi>m</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span>(스케일 단위)을 만족하고, 장을 천천히 올리면 분리 경계에 접근하기 전까지 단열 근사로 셋을 고정할 수 있다.</p>
+<p><strong>해리 조건.</strong> <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>J</mi><mi>&#x003BE;</mi></msub><mo>&#x0002C;</mo><msub><mi>J</mi><mi>&#x003B7;</mi></msub><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>를 고정한 채 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span>를 올릴 때, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BE;</mi></mrow></math></span> 운동이 장벽 꼭대기에 닿는 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span>가 임계장 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>c</mi></msub></mrow></math></span>다. 수치적으로는 3차식 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>&#x003BE;</mi></msub><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mi>b</mi><mn>4</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup><mo>&#x0002B;</mo><mfrac><mi>E</mi><mn>2</mn></mfrac><msup><mi>x</mi><mn>2</mn></msup><mo>&#x0002B;</mo><msub><mi>&#x003B2;</mi><mn>1</mn></msub><mi>x</mi><mo>&#x02212;</mo><mfrac><mrow><msup><mi>m</mi><mn>2</mn></msup></mrow><mn>4</mn></mfrac></mrow></math></span>가 중근을 갖는 조건과 두 작용 조건을 연립해 푼다(<code>code/stark_classical.py</code>).</p>
+<h3>18.2 적분기 (§6)</h3>
+<p>적분기(<code>code/ks_integrator.py</code>)는 Kustaanheimo–Stiefel 정칙화를 쓴다. 좌표 변환 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi mathvariant="bold">x</mi><mo>&#x0003D;</mo><mi>L</mi><mo stretchy="false">&#x00028;</mo><mi mathvariant="bold">u</mi><mo stretchy="false">&#x00029;</mo><mi mathvariant="bold">u</mi></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>t</mi><mo>&#x0003D;</mo><mi>r</mi><mspace width="0.167em" /><mi>d</mi><mi>s</mi></mrow></math></span>로 케플러 문제가 4차원 조화진동자가 되어 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo>&#x02192;</mo><mn>0</mn></mrow></math></span>에서도 매끄럽다. 연화가 필요 없다.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>검증 항목 (<code>data/03a_validation.txt</code>)</th>
+<th>결과</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>외부장 없이, 이심률 최대 0.9997, 10주기</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0007C;</mo><mi>&#x00394;</mi><mi>E</mi><mo>&#x0007C;</mo><mo>&#x0003C;</mo><mn>7</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>10</mn></mrow></msup></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0007C;</mo><mi>&#x00394;</mi><mi>L</mi><mo>&#x0007C;</mo><mo>&#x0003C;</mo><mn>9</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>11</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>정적장 200주기: <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>H</mi></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>L</mi><mi>z</mi></msub></mrow></math></span>, <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B2;</mi><mn>1</mn></msub></mrow></math></span> 보존</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>9</mn></mrow></msup><mi>&#x0007E;</mi><mn>5</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>램프 중 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>H</mi><mo>&#x0002F;</mo><mi>d</mi><mi>t</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mover><mi>b</mi><mo>&#x002D9;</mo></mover><mi>z</mi></mrow></math></span></td>
+<td>적분값과 8자리 일치</td>
+</tr>
+<tr>
+<td>독립 적분기(SciPy DOP853)와 비교</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>9</mn></mrow></msup></mrow></math></span></td>
+</tr>
+<tr>
+<td>최소 접근 거리</td>
+<td><span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>&#x000D7;</mo><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>7</mn></mrow></msup><mi>a</mi></mrow></math></span>까지 문제없이 통과</td>
+</tr>
+</tbody>
+</table></div>
+<h3>18.3 탈출 판정 (§6)</h3>
+<p>램프가 끝나 장이 일정해지면 문제가 적분가능하므로, 그 순간의 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>E</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x0002C;</mo><msub><mi>&#x003B2;</mi><mn>1</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math></span>로부터 <strong>궤도가 결국 탈출하는지를 정확히</strong> 판정할 수 있다(<span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>&#x003BE;</mi></msub></mrow></math></span>가 현재 <span class="math"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BE;</mi></mrow></math></span> 위에 근을 갖지 않으면 탈출). 인계서의 "반경 20 초과" 같은 대리 기준과 보유 시간이 필요 없다.</p>
+</main>
+</div>
+</body>
+</html>

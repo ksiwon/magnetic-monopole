@@ -1,0 +1,18 @@
+[1] zero field, 2000 microcanonical orbits, 10 periods
+    max |dE| = 6.69e-10   max |dL| = 8.99e-11   flags: [2000]
+    eccentricity range sampled: 0.0256 .. 0.999715
+    max |rp_recorded - (1-e)| = 1.65e-09
+[2] static b = 0.01, 2000 circular orbits, 200 periods (3.0 Stark periods)
+    max |dH| = 2.04e-09  max |dLz| = 1.67e-09  max |d beta1| = 1.10e-09  max |beta1+beta2-1| = 4.29e-14
+    flags [2000], min pericentre reached over ensemble = 3.255e-07, max steps = 33739
+[2] static b = 0.05, 2000 circular orbits, 200 periods (15.0 Stark periods)
+    max |dH| = 1.08e-08  max |dLz| = 1.27e-09  max |d beta1| = 1.15e-09  max |beta1+beta2-1| = 1.62e-13
+    flags [2000], min pericentre reached over ensemble = 4.570e-07, max steps = 39200
+[2] static b = 0.10, 2000 circular orbits, 200 periods (30.0 Stark periods)
+    max |dH| = 3.33e-08  max |dLz| = 1.07e-09  max |d beta1| = 4.47e-07  max |beta1+beta2-1| = 4.54e-07
+    flags [2000], min pericentre reached over ensemble = 1.427e-05, max steps = 45330
+[3] ramp to b = 0.08 over 20 periods, inclined circular orbit
+    |x_KS - x_DOP853| = 6.65e-09   |v_KS - v_DOP853| = 5.97e-09
+    H(t_r) - H(0) = -0.0051583577 ;  -int b' z dt = -0.0051583577
+[4] tolerance convergence, ramp to b = 0.19 over 50 periods, 1000 orbits (bound ones compared)
+    max |E(1e-8) - E(1e-12)| = 1.65e-04 ; max |E(1e-10) - E(1e-12)| = 1.50e-06

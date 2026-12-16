@@ -1,0 +1,5 @@
+quantity,value,unit
+work per circulation per ampere (h/e),4.135667696923859e-15,J/A
+EMF per circulation frequency (h/e),4.135667696923859e-15,V/Hz
+poles/s on whole Earth at MACRO limit,2243.097154663112,1/s
+"catalysis power per pole in water, sigma0=1e-27 cm2",0.002713155505479404,W

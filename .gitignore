@@ -1,0 +1,33 @@
+# Local environments and build caches
+__pycache__/
+*.py[cod]
+*.nbc
+*.nbi
+.venv/
+venv/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+/.claude/
+/.codex/
+/tmp/
+.DS_Store
+Thumbs.db
+
+# Internal working notes, correspondence and downloaded papers
+/magnetic_charge_agent_handoff.md
+/RESEARCH_LOG.md
+/docs/email_drafts.md
+/review_scratch/
+/refs/*
+!/refs/M_primary_ko.md
+/data/*_log*.txt
+
+# Keep only the copies used by the offline report
+/docs/site/figures/*.png
+!/docs/site/figures/02_threshold.png
+!/docs/site/figures/03b_dissociation.png
+!/docs/site/figures/18_searches.png
